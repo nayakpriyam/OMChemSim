@@ -194,7 +194,10 @@ def _to_float(x):
 
 
 def pick_rows(header, data, times):
-    """Return {label: row} for requested time points ('end' or a number)."""
+    """Return {label: row} for requested time points ('end' or a number).
+
+    At an event there are several rows with the same time; the first one, the
+    state just before the event, is used."""
     ti = header.index("time")
     out = {}
     for t in times:
@@ -202,7 +205,11 @@ def pick_rows(header, data, times):
             out["end"] = data[-1]
         else:
             t = float(t)
-            row = next((r for r in data if r[ti] >= t - 1e-12), data[-1])
+            tol = 1e-9 * max(1.0, abs(t))
+            row = next((r for r in data if abs(r[ti] - t) <= tol), None)
+            if row is None:
+                raise ValueError(f"time {t:g} in 'times' is not an output point of the simulation; "
+                                 f"choose a multiple of stopTime/numberOfIntervals")
             out[repr(t)] = row
     return out
 
@@ -298,7 +305,11 @@ def simulate_once(test, repo, root_workdir, omc, msl_version, keep):
 
     header, data = read_csv(resfile)
     ignore_res = [re.compile(p) for p in test["ignore"]]
-    rows = pick_rows(header, data, test["times"])
+    try:
+        rows = pick_rows(header, data, test["times"])
+    except ValueError as exc:
+        result["error"] = str(exc)
+        return result
     values = {}
     for label, row in rows.items():
         for h, v in zip(header, row):

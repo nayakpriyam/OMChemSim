@@ -9,3 +9,5 @@ MixtureStateRaoult
 OutletVapourFraction
 FlashedState
 TwoLiquids
+Holdup
+LiquidHoldup

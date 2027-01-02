@@ -21,3 +21,6 @@ FlowArrangement
 ExchangerCalc
 TubeSideFluid
 TubeLayout
+Dynamics
+InitialState
+LevelSpec

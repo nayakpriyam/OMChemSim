@@ -120,7 +120,7 @@ Any field in `defaults` can be overridden per test:
 |---|---|
 | `files` | extra `.mo` files to load (paths relative to the repository) |
 | `stopTime`, `numberOfIntervals`, `tolerance`, `simflags` | simulation settings |
-| `times` | time points to compare, e.g. `["end"]` or `[0, 10, 50, "end"]` for dynamic models |
+| `times` | time points to compare, e.g. `["end"]` or `[0, 10, 50, "end"]` for dynamic models. Each must be an output point (a multiple of `stopTime`/`numberOfIntervals`); at an event, the state just before it is compared |
 | `rtol`, `atol` | comparison tolerances |
 | `atol_patterns` | `{regex: atol}` overrides of `atol` for matching variables |
 | `zero_phase_tol` | phase-flow fraction below which a phase counts as absent (default `1e-6`; `0` disables the rule) |

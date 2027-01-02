@@ -17,7 +17,9 @@
   ],
   "ignore": [],
   "atol_patterns": {
-   "(^|\\.)(xliq|xvap|xmliq|xmvap)$": 1e-06
+   "(^|\\.)(xliq|xvap|xmliq|xmvap)$": 1e-06,
+   "(^|\\.)(Macc|Macc_c\\[[0-9]+\\])$": 0.001,
+   "(^|\\.)Eacc$": 50
   },
   "array_relative": true
  },
@@ -3150,6 +3152,16 @@
     "Simulator.mo",
     "Tests/regression/models/OldNameChecks.mo"
    ]
-  }
+  },
+  {"name": "DynamicsChecks.SteadyDefault", "model": "DynamicsChecks.SteadyDefault", "files": ["Tests/regression/models/DynamicsChecks.mo"]},
+  {"name": "DynamicsChecks.StaysSteady", "model": "DynamicsChecks.StaysSteady", "files": ["Tests/regression/models/DynamicsChecks.mo"], "times": [0, 1000, "end"], "stopTime": 2000, "numberOfIntervals": 200, "tolerance": 1e-08, "ignore": ["^In_[cE]"]},
+  {"name": "DynamicsChecks.StepFeed", "model": "DynamicsChecks.StepFeed", "files": ["Tests/regression/models/DynamicsChecks.mo"], "times": [0, 490, 510, 600, 1000, "end"], "stopTime": 2000, "numberOfIntervals": 200, "tolerance": 1e-08, "ignore": ["^In_[cE]"]},
+  {"name": "DynamicsChecks.StepFeedPR", "model": "DynamicsChecks.StepFeedPR", "files": ["Tests/regression/models/DynamicsChecks.mo"], "times": [0, 490, 510, 600, 1000, "end"], "stopTime": 2000, "numberOfIntervals": 200, "tolerance": 1e-08, "ignore": ["^In_[cE]"]},
+  {"name": "DynamicsChecks.FillExact", "model": "DynamicsChecks.FillExact", "files": ["Tests/regression/models/DynamicsChecks.mo"], "times": [0, 50, 200, 600, "end"], "stopTime": 2000, "numberOfIntervals": 200, "tolerance": 1e-08, "ignore": ["^In_[cE]"]},
+  {"name": "DynamicsChecks.FixedLevel", "model": "DynamicsChecks.FixedLevel", "files": ["Tests/regression/models/DynamicsChecks.mo"], "times": [0, 50, 200, 600, "end"], "stopTime": 2000, "numberOfIntervals": 200, "tolerance": 1e-08, "ignore": ["^In_[cE]"]},
+  {"name": "DynamicsChecks.FixedLevelSteadyStart", "model": "DynamicsChecks.FixedLevelSteadyStart", "files": ["Tests/regression/models/DynamicsChecks.mo"], "times": [0, 300, 500, 1000, "end"], "stopTime": 2000, "numberOfIntervals": 200, "tolerance": 1e-08, "ignore": ["^In_[cE]"]},
+  {"name": "DynamicsChecks.LevelController", "model": "DynamicsChecks.LevelController", "files": ["Tests/regression/models/DynamicsChecks.mo"], "times": [0, 100, 490, 600, 1000, "end"], "stopTime": 2000, "numberOfIntervals": 200, "tolerance": 1e-08, "ignore": ["^In_[cE]"]},
+  {"name": "DynamicsChecks.RunsEmpty", "model": "DynamicsChecks.RunsEmpty", "files": ["Tests/regression/models/DynamicsChecks.mo"], "times": [0, 50, 150, "end"], "stopTime": 2000, "numberOfIntervals": 200, "tolerance": 1e-08, "ignore": ["^In_[cE]"]},
+  {"name": "DynamicsChecks.Overflows", "model": "DynamicsChecks.Overflows", "files": ["Tests/regression/models/DynamicsChecks.mo"], "stopTime": 2000, "numberOfIntervals": 200, "tolerance": 1e-08, "ignore": ["^In_[cE]"], "expect": "fail", "reason": "Deliberately too large a feed: the vessel must stop with the message that it overflows"}
  ]
 }
