@@ -1574,6 +1574,13 @@
    "timeout": 1200
   },
   {
+   "name": "Sample_Flowsheets.Claude_Cycle",
+   "model": "Claude_Cycle.Flowsheet",
+   "files": [
+    "Sample_Flowsheets/Claude_Cycle.mo"
+   ]
+  },
+  {
    "name": "Sample_Flowsheets.DiethylEther_from_Ethanol",
    "model": "DiethylEther_from_Ethanol.Flowsheet",
    "files": [
@@ -1710,6 +1717,48 @@
    "model": "LiquidDensityChecks.PumpDissolvedGas",
    "files": [
     "Tests/regression/models/LiquidDensityChecks.mo"
+   ]
+  },
+  {
+   "name": "PureChecks.FlashSteam",
+   "model": "PureChecks.FlashSteam",
+   "files": [
+    "Tests/regression/models/PureChecks.mo"
+   ]
+  },
+  {
+   "name": "PureChecks.OnePhaseFlash",
+   "model": "PureChecks.OnePhaseFlash",
+   "files": [
+    "Tests/regression/models/PureChecks.mo"
+   ]
+  },
+  {
+   "name": "PureChecks.WetExpansion",
+   "model": "PureChecks.WetExpansion",
+   "files": [
+    "Tests/regression/models/PureChecks.mo"
+   ]
+  },
+  {
+   "name": "PureChecks.Refrigeration",
+   "model": "PureChecks.Refrigeration",
+   "files": [
+    "Tests/regression/models/PureChecks.mo"
+   ]
+  },
+  {
+   "name": "PureChecks.PartlyBoiled",
+   "model": "PureChecks.PartlyBoiled",
+   "files": [
+    "Tests/regression/models/PureChecks.mo"
+   ]
+  },
+  {
+   "name": "PureChecks.SteamCondenser",
+   "model": "PureChecks.SteamCondenser",
+   "files": [
+    "Tests/regression/models/PureChecks.mo"
    ]
   },
   {

@@ -112,7 +112,7 @@ equation
   extends OMChemSim.Files.ThermodynamicPackages.NRTL;
 end StateNRTL;
 OMChemSim.UnitOperations.Cooler B1(Spec = OMChemSim.Types.ThermalSpec.VapourFraction, xvapout_spec = 0.4, redeclare model State = StateNRTL, ...);</pre>
-    <p>For a pure component only the vapour fractions 0 and 1 are possible.</p>
+    <p>A pure component (Nc = 1) can also leave partly boiled, for example with <code>xvapout_spec = 0.4</code>.</p>
 </div><div>For detailed explanation on how to use this model to simulate a Cooler, go to <a href=\"modelica://OMChemSim.Examples.Cooler\">Cooler Example</a>. In <a href=\"modelica://OMChemSim.Examples.Cooler.CoolerFromDialog\">CoolerFromDialog</a> all the values are entered in the dialogs.</div></div></div></body></html>"));
     
     end Cooler;

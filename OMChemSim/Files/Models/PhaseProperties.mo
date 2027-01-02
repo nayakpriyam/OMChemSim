@@ -5,6 +5,7 @@ partial model PhaseProperties "Phase flows and fractions, and molar heat capacit
   //The model that extends this one decides how the feed splits into liquid and vapour.
   extends OMChemSim.Files.Models.PhaseEquilibrium;
   import OMChemSim.Files.ThermodynamicFunctions;
+  parameter Boolean Boiling = false "true: pure compound (Nc = 1) whose state follows from its enthalpy or entropy, so that it may be boiling" annotation(Evaluate = true);
   Real F_p[3](each unit = "mol/s", each min = 0) "Molar flow: 1 mixture, 2 liquid, 3 vapour";
   Real xliq(unit = "1", min = 0, max = 1) "Liquid phase mole fraction";
   Real xvap(unit = "1", min = 0, max = 1) "Vapour phase mole fraction";
@@ -14,9 +15,24 @@ partial model PhaseProperties "Phase flows and fractions, and molar heat capacit
   Real Cp_p[3](each unit = "kJ/(kmol.K)") "Phase molar heat capacity";
   Real H_p[3](each unit = "kJ/kmol") "Phase molar enthalpy";
   Real S_p[3](each unit = "kJ/(kmol.K)") "Phase molar entropy";
+protected
+  Real phase[if Boiling then 1 else 0](each start = 0.5) "Pure compound: below 0 liquid, 0 to 1 boiling (vapour mole fraction), above 1 vapour";
 equation
 //Phase mole fractions
-  xliq = F_p[2] / F_p[1];
+  if Boiling then
+//Not F_p[2] / F_p[1]: that is 0/0 in a stream without flow, and its enthalpy is then undefined
+    xliq = 1 - xvap;
+  else
+    xliq = F_p[2] / F_p[1];
+  end if;
+//Pure compound: it boils at one temperature, so T and P do not give the vapour fraction. The variable phase does: it follows
+//from the enthalpy or entropy, and the function PurePhase gives the temperature (P = Pbubl while it boils)
+  for k in 1:size(phase, 1) loop
+    0 = OMChemSim.Files.OtherFunctions.PurePhase(phase[k], P, Pbubl, retrograde);
+    xvap = noEvent(min(1, max(0, phase[k])));
+    x_pc[2, k] = noEvent(if phase[k] >= 1 then 0 else x_pc[1, k]);
+    x_pc[3, k] = noEvent(if phase[k] <= 0 then 0 else x_pc[1, k]);
+  end for;
   xvap = F_p[3] / F_p[1];
 //Ideal-gas and ideal-liquid component properties
   for i in 1:Nc loop
@@ -40,5 +56,5 @@ equation
   S_p[1] = xliq * S_p[2] + xvap * S_p[3];
   S_pc[1, :] = x_pc[1, :] * S_p[1];
   annotation(
-    Documentation(info = "<html><head></head><body><p>Phase flows <code>F_p</code>, phase fractions <code>xliq</code> and <code>xvap</code>, and the molar heat capacity, enthalpy and entropy of the liquid, the vapour and the mixture. Shared by the material stream and the flash models; each of them adds its own equations for how the feed splits into the two phases.</p></body></html>"));
+    Documentation(info = "<html><head></head><body><p>Phase flows <code>F_p</code>, phase fractions <code>xliq</code> and <code>xvap</code>, and the molar heat capacity, enthalpy and entropy of the liquid, the vapour and the mixture. Shared by the material stream and the flash models; each of them adds its own equations for how the feed splits into the two phases. For a pure compound with <code>Boiling = true</code> the split is calculated here, from the enthalpy or entropy.</p></body></html>"));
 end PhaseProperties;

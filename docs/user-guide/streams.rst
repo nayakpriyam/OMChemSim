@@ -202,8 +202,9 @@ Five pairs of conditions can be given. Two of them are only available as equatio
 
 Some states cannot be given by a vapour fraction, or only by it:
 
-- **Pure components** boil at one temperature. Wet steam, for example, can only be given by its vapour fraction, not with
-  ``PT``.
+- **Pure components** boil at one temperature. A feed of wet steam, for example, can only be given by its vapour fraction, not
+  with ``PT``. A stream that comes from a unit finds its vapour fraction from the enthalpy, for example after a valve. This
+  works with ``Nc`` = 1, not for a pure component in a list of several components.
 - **Above the critical point** of the mixture there is no such state. With ``TVF`` the stream stops with a message. With
   ``PVF`` a warning appears at the start, and the search can take minutes before it fails.
 - **Near the critical point** the calculation is slow, and two temperatures or pressures can have the same vapour fraction.

@@ -3,7 +3,7 @@ within OMChemSim.UnitOperations;
 model AdiabaticCompressor "Model of an adiabatic compressor to provide energy to vapor stream in form of pressure"
   extends OMChemSim.Files.Icons.AdiabaticCompressor;
   
-  extends OMChemSim.Files.Models.Flash;
+  extends OMChemSim.Files.Models.Flash(final Boiling = Nc == 1);
   parameter Integer Nc(start = 2) "Number of components";
   parameter OMChemSim.Files.ChemsepDatabase.GeneralProperties C[Nc] "Component instances array";
 

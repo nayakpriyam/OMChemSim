@@ -153,6 +153,8 @@ OMChemSim in OMEdit first, then the file of the flowsheet, and simulate the mode
      - Dehydration of ethanol, and two distillation columns
    * - ``Cavett_Problem``
      - Four flash drums with three recycle loops
+   * - ``Claude_Cycle``
+     - Liquefaction of methane with two regenerators, an expander and a throttle valve
 
 .. toctree::
    :hidden:

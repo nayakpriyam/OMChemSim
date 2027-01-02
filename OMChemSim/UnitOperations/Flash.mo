@@ -5,7 +5,7 @@ model Flash "Model of a flash column to separate vapor and liquid phases from a 
   //Header Files and Parameters
   extends OMChemSim.Files.Icons.Flash;
   //Thermodynamic package variables, bubble and dew points, phase split and phase properties
-  extends OMChemSim.Files.Models.Flash;
+  extends OMChemSim.Files.Models.Flash(final Boiling = Nc == 1 and not BTdef and not BPdef);
   import OMChemSim.Files.*;
   parameter Integer Nc(start = 2) "Number of components";
   parameter ChemsepDatabase.GeneralProperties C[Nc] "Component instances array";
@@ -35,6 +35,9 @@ equation
 //Connector equation
   if BTdef then
     Tdef = T;
+  elseif Boiling then
+//Pure compound: the vapour fraction follows from the enthalpy of the feed
+    In.H = H_p[1];
   else
     In.T = T;
   end if;
@@ -43,9 +46,15 @@ equation
   else
     In.P = P;
   end if;
+  assert(Nc > 1 or Boiling or abs(P - Pbubl) > 1e-5 * P, "Flash: the pure compound boils at the given temperature and pressure, so they do not tell how much of it is vapour; the result is arbitrary. Set BTdef and BPdef to false: the vapour fraction then follows from the enthalpy of the feed.", AssertionLevel.warning);
   In.F = F_p[1];
   In.x_pc[1, :] = x_pc[1, :];
-  Out2.T = T;
+  if Boiling then
+//Boiling at one temperature: the enthalpy tells the outlet streams which phase they are
+    Out2.H = noEvent(if xvap >= 1 then H_p[1] else H_p[2]);
+  else
+    Out2.T = T;
+  end if;
   Out2.P = P;
   Out2.F = F_p[2];
 //The outlet of an absent phase has no flow. It gets the composition of the feed, because a stream needs mole fractions that add up to 1
@@ -53,7 +62,11 @@ equation
     Out2.x_pc[1, i] = if xvap >= 1 then x_pc[1, i] else x_pc[2, i];
     Out1.x_pc[1, i] = if xvap <= 0 then x_pc[1, i] else x_pc[3, i];
   end for;
-  Out1.T = T;
+  if Boiling then
+    Out1.H = noEvent(if xvap <= 0 then H_p[1] else H_p[3]);
+  else
+    Out1.T = T;
+  end if;
   Out1.P = P;
   Out1.F = F_p[3];
   En.Q = Q;
@@ -64,5 +77,5 @@ annotation(
     Icon(coordinateSystem(extent = {{-100, -200}, {100, 200}})),
     Diagram(coordinateSystem(extent = {{-100, -200}, {100, 200}})),
     __OpenModelica_commandLineOptions = "",
-  Documentation(info = "<html><head></head><body>The <b>Flash</b> column is used to calculate the vapor and liquid phase distribution for a mixed phase material stream.<div><br></div><div><div><span style=\"font-family: Arial, Helvetica, sans-serif; font-size: 13px; orphans: 2; widows: 2;\">The flash column model have following connection ports:</span></div><div><div style=\"orphans: 2; widows: 2;\"><ol><li><span style=\"font-family: Arial, Helvetica, sans-serif; font-size: 13px;\">a feed stream</span></li><li><span style=\"font-family: Arial, Helvetica, sans-serif; font-size: 13px;\">two outlet streams as vapor and liquid</span></li><li><span style=\"font-family: Arial, Helvetica, sans-serif; font-size: 13px;\">an energy stream with the heat added. It only shows the heat, and can be left out</span></li></ol></div></div><div><br></div><div>Following calculation parameters may be provided for the flash column:</div><div><ol><li>Boolean for Separation Temperature (<b>BTdef</b>)</li><li>Boolean for Separation Pressure (<b>BPdef</b>)</li><li>Separation Temperature (<b>Tdef</b>)</li><li>Separation Pressure (<b>Pdef</b>)</li></ol><div>The first two variables (<b>BTdef</b> and <b>BPdef</b>) are of type boolean to indicate if the flash is operated at temperature and pressure other than the temperature and pressure at which feed stream is entering. If so, the variables are to be entered as <b>True</b> else can be left to be blank to take the default value as False.</div><div><br></div><div>The other two variables (<b>Tdef</b> and <b>Pdef</b>) are of type <i>parameter Real</i> and are to be specified only if the corresponding boolean variables, <b>BTdef</b> and <b>BPdef</b> respectively<b>,</b>&nbsp;are <b>True</b>. In some cases, any one of the boolean variables can be True only and therefore its value at corresponding variable needs to specified.</div><div><br></div><div>In case either both or any one of the boolean variables among BTdef and BPdef are defined as True and its corresponding value at Tdef and Pdef are not specified, the flash will be operated at temperature of 298.15 K and pressure of 101325 Pa.</div><div><br></div><div>If the mixture is all liquid or all vapor at the separation conditions, it leaves completely through that outlet. The other outlet then has a flow of 0, and shows the composition of the feed.</div><div><br></div><div>The heat added (<b>Q</b>, W) is the enthalpy of the two outlets minus that of the feed. It is negative if heat is removed, and 0 if the flash works at the temperature and pressure of the feed.</div><div><br></div><div><span style=\"font-size: 12px;\">During simulation, their values can be specified directly under&nbsp;</span><b style=\"font-size: 12px;\">Flash Specifications&nbsp;</b><span style=\"font-size: 12px;\">by double clicking on the flash model instance.</span></div><div><span style=\"font-size: 12px;\"><br></span></div><div><br></div></div><div><span style=\"font-size: 12px;\">For detailed explanation on how to use this model to simulate a Flash, go to&nbsp;</span><a href=\"modelica://OMChemSim.Examples.Flash\" style=\"font-size: 12px;\">Flash Example</a><span style=\"font-size: 12px;\">.</span></div></div></body></html>"));
+  Documentation(info = "<html><head></head><body>The <b>Flash</b> column is used to calculate the vapor and liquid phase distribution for a mixed phase material stream.<div><br></div><div><div><span style=\"font-family: Arial, Helvetica, sans-serif; font-size: 13px; orphans: 2; widows: 2;\">The flash column model have following connection ports:</span></div><div><div style=\"orphans: 2; widows: 2;\"><ol><li><span style=\"font-family: Arial, Helvetica, sans-serif; font-size: 13px;\">a feed stream</span></li><li><span style=\"font-family: Arial, Helvetica, sans-serif; font-size: 13px;\">two outlet streams as vapor and liquid</span></li><li><span style=\"font-family: Arial, Helvetica, sans-serif; font-size: 13px;\">an energy stream with the heat added. It only shows the heat, and can be left out</span></li></ol></div></div><div><br></div><div>Following calculation parameters may be provided for the flash column:</div><div><ol><li>Boolean for Separation Temperature (<b>BTdef</b>)</li><li>Boolean for Separation Pressure (<b>BPdef</b>)</li><li>Separation Temperature (<b>Tdef</b>)</li><li>Separation Pressure (<b>Pdef</b>)</li></ol><div>The first two variables (<b>BTdef</b> and <b>BPdef</b>) are of type boolean to indicate if the flash is operated at temperature and pressure other than the temperature and pressure at which feed stream is entering. If so, the variables are to be entered as <b>True</b> else can be left to be blank to take the default value as False.</div><div><br></div><div>The other two variables (<b>Tdef</b> and <b>Pdef</b>) are of type <i>parameter Real</i> and are to be specified only if the corresponding boolean variables, <b>BTdef</b> and <b>BPdef</b> respectively<b>,</b>&nbsp;are <b>True</b>. In some cases, any one of the boolean variables can be True only and therefore its value at corresponding variable needs to specified.</div><div><br></div><div>In case either both or any one of the boolean variables among BTdef and BPdef are defined as True and its corresponding value at Tdef and Pdef are not specified, the flash will be operated at temperature of 298.15 K and pressure of 101325 Pa.</div><div><br></div><div>A pure component (Nc = 1) boils at one temperature, so its temperature and pressure do not tell how much of it is vapour. With BTdef and BPdef False, the flash finds the vapour fraction from the enthalpy of the feed, and Q is 0.</div><div><br></div><div>If the mixture is all liquid or all vapor at the separation conditions, it leaves completely through that outlet. The other outlet then has a flow of 0, and shows the composition of the feed.</div><div><br></div><div>The heat added (<b>Q</b>, W) is the enthalpy of the two outlets minus that of the feed. It is negative if heat is removed, and 0 if the flash works at the temperature and pressure of the feed.</div><div><br></div><div><span style=\"font-size: 12px;\">During simulation, their values can be specified directly under&nbsp;</span><b style=\"font-size: 12px;\">Flash Specifications&nbsp;</b><span style=\"font-size: 12px;\">by double clicking on the flash model instance.</span></div><div><span style=\"font-size: 12px;\"><br></span></div><div><br></div></div><div><span style=\"font-size: 12px;\">For detailed explanation on how to use this model to simulate a Flash, go to&nbsp;</span><a href=\"modelica://OMChemSim.Examples.Flash\" style=\"font-size: 12px;\">Flash Example</a><span style=\"font-size: 12px;\">.</span></div></div></body></html>"));
   end Flash;

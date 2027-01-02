@@ -56,6 +56,9 @@ The flash normally works at the temperature and pressure of the feed. To use oth
 If the mixture is all liquid or all vapour at these conditions, everything leaves through that outlet. The other outlet then has a
 flow of 0 and shows the composition of the feed.
 
+A pure component (``Nc`` = 1) boils at one temperature, so its temperature and pressure do not tell how much of it is vapour. With
+``BTdef`` and ``BPdef`` = ``false``, the flash finds the vapour fraction from the enthalpy of the feed, and ``Q`` is 0.
+
 The heat ``Q``, in W, is the enthalpy of both outlets minus that of the feed. It is negative if heat is removed, and 0 if the flash
 works at the temperature and pressure of the feed.
 
