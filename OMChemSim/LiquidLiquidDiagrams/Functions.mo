@@ -274,7 +274,7 @@ package Functions "Calculation of the curves"
       dir := corner({if c == I[pair] or c == J[pair] then 0 else 1 for c in 1:3}) - corner((ya + yb) / 2);
       h := 0.02;
       last := 0;
-      while K < M and h > 1e-6 and last == 0 loop
+      while K < M - 1 and h > 1e-6 and last == 0 loop
         d := corner(xbs[K, :]) - corner(xas[K, :]);
         l := sqrt(d * d);
         n := {-d[2], d[1]} / max(l, 1e-300);
@@ -322,6 +322,19 @@ package Functions "Calculation of the curves"
         end if;
       end while;
       plait := last == 0;
+      if plait and K > 1 then
+//The plait point is the last point of the way. Close to it the square of the distance between the two liquids falls linearly.
+//Without this, the way would end at a slightly different point on computers that round differently
+        h := sum((xas[K, :] - xbs[K, :]) .^ 2);
+        l := sum((xas[K - 1, :] - xbs[K - 1, :]) .^ 2);
+        f := if l > h then min(1, h / (l - h)) else 0;
+        ya := (xas[K, :] + xbs[K, :]) / 2;
+        ya := ya + f * (ya - (xas[K - 1, :] + xbs[K - 1, :]) / 2);
+        K := K + 1;
+        xas[K, :] := ya;
+        xbs[K, :] := ya;
+        L[K] := L[K - 1] + sqrt(h) / 2;
+      end if;
       for e in 1:3 loop
         if gap[e] and e <> pair and not (last > 0 and I[e] <> last and J[e] <> last) then
           other := true;
