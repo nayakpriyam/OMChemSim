@@ -407,7 +407,8 @@ Raoult's law and the Wilson equation cannot describe two liquids, so they are no
 .. note::
 
    - **Interaction parameters:** the tables of the library are fitted to vapour-liquid data. Solubilities calculated with them can be
-     far from the measured ones. Use parameters fitted to liquid-liquid data if you have them.
+     far from the measured ones. Use parameters fitted to liquid-liquid data if you have them. A
+     :ref:`liquid-liquid diagram <liquid-diagrams>` shows what they give.
    - **One liquid:** if the feed does not split, all of it leaves through ``Out1``, and a warning says so.
    - **Boiling:** the decanter has no outlet for vapour. If the liquids would boil, the simulation stops with a message.
    - **Streams before the decanter:** a material stream knows only one liquid. A feed that is really two liquids can therefore show

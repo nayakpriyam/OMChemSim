@@ -124,7 +124,7 @@ equation
 <ul>
 <li>If the liquid does not split, all of it leaves through Out1, and a warning says so.</li>
 <li>If the liquid would boil, the simulation stops with a message: the decanter has no outlet for vapour.</li>
-<li>The parameters of the library are fitted to vapour-liquid data. Solubilities calculated with them can be far from the measured ones. Use parameters fitted to liquid-liquid data if you have them, as in the examples.</li>
+<li>The parameters of the library are fitted to vapour-liquid data. Solubilities calculated with them can be far from the measured ones. Use parameters fitted to liquid-liquid data if you have them, as in the examples. The <a href=\"modelica://OMChemSim.LiquidLiquidDiagrams\">diagrams</a> show what they give.</li>
 <li>A material stream always has one liquid. With an equation of state, the enthalpy of this mixed liquid differs from that of the two liquids that are really there. The decanter corrects it, so Q is the heat needed for the change of temperature and pressure only. Q is then not equal to the difference of the enthalpies shown by the streams.</li>
 <li>For the same reason the inlet stream can show vapour although the two liquids do not boil. A warning says so; the other results are right, but not Q.</li>
 <li>The densities are calculated from the volumes of the pure liquid components. They decide only which liquid leaves at the top.</li>

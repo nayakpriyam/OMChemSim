@@ -44,6 +44,7 @@ What the library contains
 - **Unit operations:** pressure changers, mixers and splitters, heat exchangers, separators, reactors and columns
 - **Examples:** at least one for every unit operation in the User Guide, and complete flowsheets
 - :doc:`Binary phase envelopes <user-guide/phase-envelopes>` with seven of the property packages
+- :doc:`Liquid-liquid diagrams <user-guide/liquid-diagrams>`: mutual solubility of two components, and triangle diagrams
 
 The source code is on `GitHub <https://github.com/FOSSEE/OMChemSim>`_. If you find a mistake or miss something, please open an
 `issue <https://github.com/FOSSEE/OMChemSim/issues>`_ there.
