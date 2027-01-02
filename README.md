@@ -87,6 +87,8 @@ More publications are listed in the [documentation](https://omchemsim.readthedoc
 
 OMChemSim is released under the [BSD 3-Clause License](LICENSE).
 
+The compound data are a modified version of the [ChemSep](https://www.chemsep.org) pure component data, Copyright (c) Harry Kooijman and Ross Taylor, under the [Artistic License 2.0](OMChemSim/Resources/Licenses/Artistic-2.0.txt). [THIRD_PARTY_NOTICES.md](OMChemSim/THIRD_PARTY_NOTICES.md) lists the changes and the sources of the interaction parameters.
+
 ## Acknowledgement
 
 OMChemSim is developed by the FOSSEE project at IIT Bombay, which is funded by the Ministry of Education, Government of India.

@@ -37,6 +37,7 @@ class Version_2_2 "Version 2.2.0 (in development)"
     <li><b>Check Model</b> in OMEdit works for most units on their own. It stopped with an internal error before. The distillation and absorption columns, the CSTR, the equilibrium reactor and the plug flow reactors still need more values first. A unit without <code>Nc</code> in a flowsheet gives a warning that names it.</li>
     <li><b>Examples</b>: every example has simulation settings (<code>experiment</code> annotation). The examples are steady state, so their results are stored at three points in time instead of about 500.</li>
     <li><b>Help pages</b>: texts are added where they were missing, and broken links to the examples of the conversion reactor, the mixer and the shortcut column are corrected.</li>
+    <li><b>License</b>: the page <a href=\"modelica://OMChemSim.UsersGuide.License\">License</a> names the sources of the compound data and the interaction parameters. The ChemSep data are under the Artistic License 2.0.</li>
     </ul>
     </html>"));
 

@@ -50,5 +50,8 @@ package OMChemSim "OpenModelica Chemical Simulator (OMChemSim)"
     <p>
     <i>This OMChemSim package is&nbsp;<u>free</u>&nbsp;library and the use is completely at&nbsp;<u>your own risk</u>; it can be redistributed and/or modified under the terms of the 3-Clause BSD license. For license conditions (including the disclaimer of warranty) visit&nbsp;<a href=\"https://om.fossee.in/licenses/omchemsim\">https://om.fossee.in/licenses/omchemsim</a>.</i>
     </p>
+    <p>
+    The compound data come from ChemSep and are under the Artistic License 2.0, see <a href=\"modelica://OMChemSim.UsersGuide.License\">License</a>.
+    </p>
     </html>"));
 end OMChemSim;
