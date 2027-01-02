@@ -2744,6 +2744,55 @@
    ]
   },
   {
+   "name": "LLEChecks.ButanolNRTL",
+   "model": "LLEChecks.ButanolNRTL",
+   "files": [
+    "Tests/regression/models/LLEChecks.mo"
+   ]
+  },
+  {
+   "name": "LLEChecks.ButanolUNIQUAC",
+   "model": "LLEChecks.ButanolUNIQUAC",
+   "files": [
+    "Tests/regression/models/LLEChecks.mo"
+   ]
+  },
+  {
+   "name": "LLEChecks.ButanolUNIFAC",
+   "model": "LLEChecks.ButanolUNIFAC",
+   "files": [
+    "Tests/regression/models/LLEChecks.mo"
+   ]
+  },
+  {
+   "name": "LLEChecks.HexanePR",
+   "model": "LLEChecks.HexanePR",
+   "files": [
+    "Tests/regression/models/LLEChecks.mo"
+   ]
+  },
+  {
+   "name": "LLEChecks.HexaneSRK",
+   "model": "LLEChecks.HexaneSRK",
+   "files": [
+    "Tests/regression/models/LLEChecks.mo"
+   ]
+  },
+  {
+   "name": "LLEChecks.ThreeComponents",
+   "model": "LLEChecks.ThreeComponents",
+   "files": [
+    "Tests/regression/models/LLEChecks.mo"
+   ]
+  },
+  {
+   "name": "LLEChecks.NearCriticalPoint",
+   "model": "LLEChecks.NearCriticalPoint",
+   "files": [
+    "Tests/regression/models/LLEChecks.mo"
+   ]
+  },
+  {
    "name": "GraysonStreedChecks.Streams",
    "model": "GraysonStreedChecks.Streams",
    "files": [
