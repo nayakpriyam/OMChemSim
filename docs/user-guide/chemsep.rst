@@ -191,10 +191,17 @@ range, the liquid heat capacity is kept at its value at the nearest limit. ``{0,
 
 .. note::
 
-   The values are those of the ChemSep files, with four corrections: the liquid density of
-   ``TwoThreeThreeThreeTetrafluoroPropene`` (R1234yf), the critical volume of ``Diisopropylamine``, the upper
-   temperature limit of the liquid heat capacity of ``Water`` and the Chao-Seader acentric factor of
-   ``Carbontetrachloride``.
+   The values are those of the ChemSep files, except for these corrections:
+
+   - ``Carbontetrachloride``: Chao-Seader acentric factor
+   - ``Diisopropylamine``: critical volume
+   - ``Pentadecanal``, ``Heptadecanal`` and ``Nonadecanal``: vapor pressure and liquid density
+   - ``OneOneOneThreeThreeThreeHexafluoropropane`` (R236fa): acentric factor and normal boiling point
+   - ``Trifluoromethane`` (R23): vapor pressure
+   - ``TwoThreeThreeThreeTetrafluoroPropene`` (R1234yf): liquid density
+   - ``Water``: upper temperature limit of the liquid heat capacity
+
+   The ChemSep data are under the Artistic License 2.0, see :doc:`License <../license>`.
 
 Temperature-Dependent Properties
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

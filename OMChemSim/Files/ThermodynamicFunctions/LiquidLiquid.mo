@@ -50,12 +50,14 @@ package LiquidLiquid "Two liquid phases: stability of a liquid and split into tw
     output Real D "Tangent plane distance of x, in RT: < 0 means that z splits into two liquids";
   protected
     Real l[Nc] "ln of the mole numbers of the trial liquid", l1[Nc], g[Nc] "Downhill direction", g0[Nc], tm, tm1, step, lam;
+    Integer idle "Steps that no longer changed the distance";
     Boolean found;
   algorithm
     l := log({max(x0[i], 1e-250) for i in 1:Nc});
     (tm, g) := distance(method, Nc, a, b, r, q, groups, d, l, T, P);
     g0 := zeros(Nc);
-    for it in 1:400 loop
+    idle := 0;
+    for it in 1:1000 loop
       if max(abs(g)) < 1e-10 or sum({(l[i] - log(max(z[i], 1e-250))) ^ 2 * min(1, z[i] * 1e6) for i in 1:Nc}) < 1e-12 then
         break;
       end if;
@@ -63,7 +65,7 @@ package LiquidLiquid "Two liquid phases: stability of a liquid and split into tw
       step := 1;
       if mod(it, 4) == 0 then
         lam := sum(g .* g0) / max(sum(g0 .* g0), 1e-300);
-        step := if lam > 0 and lam < 0.99 then 1 / (1 - lam) else 1;
+        step := if lam > 0 and lam < 0.9999 then max(1, min(1 / (1 - lam), 10 / max(max(abs(g)), 1e-10))) else 1;
       end if;
       g0 := g;
       found := false;
@@ -76,7 +78,8 @@ package LiquidLiquid "Two liquid phases: stability of a liquid and split into tw
         end if;
         step := if step > 1 then 1 else step / 2;
       end for;
-      if not found then
+      idle := if tm - tm1 < 1e-15 then idle + 1 else 0;
+      if not found or idle > 20 then
         break;
       end if;
       l := l1;
@@ -126,6 +129,120 @@ package LiquidLiquid "Two liquid phases: stability of a liquid and split into tw
     G := (1 - beta) * sum(x1 .* (log({max(x1[i], 1e-250) for i in 1:Nc}) + c1)) + beta * sum(x2 .* (log({max(x2[i], 1e-250) for i in 1:Nc}) + c2));
   end phases;
 
+  function refine "Two liquids in equilibrium, from start values of ln K, with K = x2 / x1. Every step lowers the Gibbs energy"
+    extends Modelica.Icons.Function;
+    input Method method;
+    input Integer Nc;
+    input Real a[Nc, Nc], b[Nc, Nc], r[Nc], q[Nc], groups[:, :];
+    input Real zn[Nc], T, P;
+    input Real lnK0[Nc];
+    output Boolean two "false: both liquids become equal, or one of them disappears";
+    output Real beta, x1[Nc], x2[Nc];
+    output Real G "Gibbs energy of mixing of the two liquids, in RT";
+  protected
+    Real lnK[Nc], lnKn[Nc], lnK1[Nc], dl[Nc], dl0[Nc], dn[Nc], Gn, e, en, lam, step, J[Nc, Nc], h;
+    Real betan, x1n[Nc], x2n[Nc], lnK1n[Nc];
+    Integer info;
+    Boolean found;
+  algorithm
+    lnK := lnK0;
+    (beta, x1, x2, G, lnK1) := phases(method, Nc, a, b, r, q, groups, zn, lnK, T, P);
+    dl0 := zeros(Nc);
+    for it in 1:3000 loop
+      dl := {if zn[i] > 0 then lnK1[i] - lnK[i] else 0 for i in 1:Nc};
+      e := max(abs(dl));
+      if e < 1e-12 then
+        break;
+      end if;
+      found := false;
+//Slow near the critical point of the two liquids: Newton's method, with the Jacobian by differences
+      if it > 15 and beta > 0 and beta < 1 then
+        for j in 1:Nc loop
+          h := 1e-6;
+          lnKn := lnK;
+          lnKn[j] := lnKn[j] + h;
+          (betan, x1n, x2n, Gn, lnK1n) := phases(method, Nc, a, b, r, q, groups, zn, lnKn, T, P);
+          for i in 1:Nc loop
+            J[i, j] := (if i == j then 1 else 0) - (lnK1n[i] - lnK1[i]) / h;
+          end for;
+        end for;
+        (dn, info) := Modelica.Math.Matrices.LAPACK.dgesv_vec(J, dl);
+//(the full step is often too long: it is halved until the Gibbs energy decreases)
+        if info == 0 and max(abs(dn)) < 1e3 then
+          step := min(1, 1 / max(max(abs(dn)), 1e-300));
+//(between the two liquids and the plait point Newton's direction leads uphill, and is reversed)
+          if sum({x1[i] * x2[i] / max(zn[i], 1e-250) * dn[i] * dl[i] for i in 1:Nc}) < 0 then
+            dn := -dn;
+          end if;
+          for k in 1:12 loop
+            lnKn := lnK + step * dn;
+            (betan, x1n, x2n, Gn, lnK1n) := phases(method, Nc, a, b, r, q, groups, zn, lnKn, T, P);
+            en := max({if zn[i] > 0 then abs(lnK1n[i] - lnKn[i]) else 0 for i in 1:Nc});
+            found := (Gn < G - 1e-14 or Gn <= G + 1e-13 and en < 0.9 * e) and betan > 0 and betan < 1 and max(abs(x1n - x2n)) > 0.1 * max(abs(x1 - x2));
+            if found then
+              break;
+            end if;
+            step := step / 2;
+          end for;
+        end if;
+      end if;
+//Substitution, accelerated every fifth step. A step is halved until the Gibbs energy decreases
+      if not found then
+        step := 1;
+        if mod(it, 5) == 0 then
+          lam := sum(dl .* dl0) / max(sum(dl0 .* dl0), 1e-300);
+          step := if lam > 0 and lam < 0.99999 then max(1, min(1 / (1 - lam), 3 / e)) else 1;
+        end if;
+        for k in 1:40 loop
+          lnKn := lnK + step * dl;
+          (betan, x1n, x2n, Gn, lnK1n) := phases(method, Nc, a, b, r, q, groups, zn, lnKn, T, P);
+          en := max({if zn[i] > 0 then abs(lnK1n[i] - lnKn[i]) else 0 for i in 1:Nc});
+//(or, close to the solution, until the error decreases: the Gibbs energy then no longer changes within rounding)
+          if Gn <= G + 1e-14 or Gn <= G + 1e-12 and en < e then
+            found := true;
+            break;
+          end if;
+          step := if step > 1 then 1 else step / 2;
+        end for;
+      end if;
+      if not found then
+        break;
+      end if;
+      dl0 := dl;
+      lnK := lnKn;
+      beta := betan;
+      x1 := x1n;
+      x2 := x2n;
+      G := Gn;
+      lnK1 := lnK1n;
+    end for;
+    two := max(abs(x1 - x2)) >= 1e-6 and beta > 0 and beta < 1;
+  end refine;
+
+  function unstable "Trial liquids that a liquid of the composition z would form (tangent plane test)"
+    extends Modelica.Icons.Function;
+    input Method method;
+    input Integer Nc;
+    input Real a[Nc, Nc], b[Nc, Nc], r[Nc], q[Nc], groups[:, :];
+    input Real z[Nc], T, P;
+    output Real D[Nc] "Tangent plane distance of each trial liquid; < 0: z splits into two liquids";
+    output Real x[Nc, Nc] "Trial liquids, one in each row";
+  protected
+    Real d[Nc];
+  algorithm
+//Start from the nearly pure liquid of each component: with two liquids, at least one of them is rich in a component that the
+//other one holds little of
+    d := log({max(z[i], 1e-250) for i in 1:Nc}) + lnCoefficients(method, Nc, a, b, r, q, z, T, P, groups);
+    for i in 1:Nc loop
+      if z[i] > 0 then
+        (x[i, :], D[i]) := trial(method, Nc, a, b, r, q, groups, z, T, P, d, {if j == i then 1 else 1e-3 * z[j] for j in 1:Nc});
+      else
+        x[i, :] := z;
+        D[i] := 0;
+      end if;
+    end for;
+  end unstable;
+
   function split "Two liquids at T and P from a liquid of the composition z"
     extends Modelica.Icons.Function;
     input Method method;
@@ -140,10 +257,8 @@ package LiquidLiquid "Two liquid phases: stability of a liquid and split into tw
     output Real x1[Nc], x2[Nc] "Mole fractions of the two liquids";
   protected
     Real aT[Nc, Nc], rT[Nc] "Parameters at T";
-    Real zn[Nc], d[Nc], x[Nc], D, best;
-    Real lnK[Nc], lnKn[Nc], lnK1[Nc], dl[Nc], dl0[Nc], G, Gn, e, en, lam, step, J[Nc, Nc], h;
-    Real betan, x1n[Nc], x2n[Nc], lnK1n[Nc];
-    Integer info;
+    Real zn[Nc], D[Nc], x[Nc, Nc], D1[Nc], xt[Nc, Nc], lnK[Nc], G, Gn, betan, x1n[Nc], x2n[Nc];
+    Integer best;
     Boolean found;
   algorithm
     zn := {max(z[i], 0) for i in 1:Nc};
@@ -157,83 +272,37 @@ package LiquidLiquid "Two liquid phases: stability of a liquid and split into tw
     if method == Method.PR or method == Method.PR78 or method == Method.SRK then
       (aT, rT) := CubicEOS.pairTerms(kind(method), Nc, r, q, w, a, T);
     end if;
-//Is the liquid stable? Start from the nearly pure liquid of each component: with two liquids, at least one of them is
-//rich in a component that the other one holds little of
-    d := log({max(zn[i], 1e-250) for i in 1:Nc}) + lnCoefficients(method, Nc, aT, b, rT, q, zn, T, P, groups);
-    best := -1e-12;
-    for i in 1:Nc loop
-      if zn[i] > 0 then
-        (x, D) := trial(method, Nc, aT, b, rT, q, groups, zn, T, P, d, {if j == i then 1 else 1e-3 * zn[j] for j in 1:Nc});
-        if D < best then
-          best := D;
-          x2 := x;
-          two := true;
+//Is the liquid stable?
+    (D, x) := unstable(method, Nc, aT, b, rT, q, groups, zn, T, P);
+    best := 1;
+    for i in 2:Nc loop
+      best := if D[i] < D[best] then i else best;
+    end for;
+    if D[best] < -1e-12 then
+//Two liquids, starting from the trial liquid with the greatest distance
+      lnK := {if zn[i] > 0 then log(max(x[best, i], 1e-250) / zn[i]) else 0 for i in 1:Nc};
+      (two, beta, x1, x2, G) := refine(method, Nc, aT, b, rT, q, groups, zn, T, P, lnK);
+//With three or more components there can be a second solution with a lower Gibbs energy. Then these liquids are not stable:
+//start from the other trial liquids too, and from those of liquid 1
+      if Nc > 2 or not two then
+        (D1, xt) := unstable(method, Nc, aT, b, rT, q, groups, x1, T, P);
+        if min(D1) < -1e-8 or not two then
+          for k in 1:2 * Nc loop
+            if k <= Nc and k <> best and D[min(k, Nc)] < -1e-12 or k > Nc and D1[max(k - Nc, 1)] < -1e-8 then
+              lnK := {if zn[i] > 0 then log(max(if k <= Nc then x[min(k, Nc), i] else xt[max(k - Nc, 1), i], 1e-250) / zn[i]) else 0 for i in 1:Nc};
+              (found, betan, x1n, x2n, Gn) := refine(method, Nc, aT, b, rT, q, groups, zn, T, P, lnK);
+              if found and (not two or Gn < G - 1e-12) then
+                two := true;
+                beta := betan;
+                x1 := x1n;
+                x2 := x2n;
+                G := Gn;
+              end if;
+            end if;
+          end for;
         end if;
       end if;
-    end for;
-//Split: x2 = K x1, with K = coefficients in liquid 1 / coefficients in liquid 2
-    if two then
-      lnK := {if zn[i] > 0 then log(x2[i] / zn[i]) else 0 for i in 1:Nc};
-      (beta, x1, x2, G, lnK1) := phases(method, Nc, aT, b, rT, q, groups, zn, lnK, T, P);
-      dl0 := zeros(Nc);
-      for it in 1:3000 loop
-        dl := {if zn[i] > 0 then lnK1[i] - lnK[i] else 0 for i in 1:Nc};
-        e := max(abs(dl));
-        if e < 1e-12 then
-          break;
-        end if;
-        found := false;
-//Slow near the critical point of the two liquids: Newton's method, with the Jacobian by differences
-        if it > 15 and beta > 0 and beta < 1 and mod(it, 3) == 0 then
-          for j in 1:Nc loop
-            h := 1e-6;
-            lnKn := lnK;
-            lnKn[j] := lnKn[j] + h;
-            (betan, x1n, x2n, Gn, lnK1n) := phases(method, Nc, aT, b, rT, q, groups, zn, lnKn, T, P);
-            for i in 1:Nc loop
-              J[i, j] := (if i == j then 1 else 0) - (lnK1n[i] - lnK1[i]) / h;
-            end for;
-          end for;
-          (lnKn, info) := Modelica.Math.Matrices.LAPACK.dgesv_vec(J, dl);
-          if info == 0 then
-            lnKn := lnK + lnKn;
-            (betan, x1n, x2n, Gn, lnK1n) := phases(method, Nc, aT, b, rT, q, groups, zn, lnKn, T, P);
-            en := max({if zn[i] > 0 then abs(lnK1n[i] - lnKn[i]) else 0 for i in 1:Nc});
-            found := en < 0.9 * e and Gn <= G + 1e-12 and betan > 0 and betan < 1 and max(abs(x1n - x2n)) > 0.1 * max(abs(x1 - x2));
-          end if;
-        end if;
-//Substitution, accelerated every fifth step. A step is halved until the Gibbs energy decreases
-        if not found then
-          step := 1;
-          if mod(it, 5) == 0 then
-            lam := sum(dl .* dl0) / max(sum(dl0 .* dl0), 1e-300);
-            step := if lam > 0 and lam < 0.99999 then 1 / (1 - lam) else 1;
-          end if;
-          for k in 1:40 loop
-            lnKn := lnK + step * dl;
-            (betan, x1n, x2n, Gn, lnK1n) := phases(method, Nc, aT, b, rT, q, groups, zn, lnKn, T, P);
-            en := max({if zn[i] > 0 then abs(lnK1n[i] - lnKn[i]) else 0 for i in 1:Nc});
-//(or, close to the solution, until the error decreases: the Gibbs energy then no longer changes within rounding)
-            if Gn <= G + 1e-14 or Gn <= G + 1e-12 and en < e then
-              found := true;
-              break;
-            end if;
-            step := if step > 1 then 1 else step / 2;
-          end for;
-        end if;
-        if not found then
-          break;
-        end if;
-        dl0 := dl;
-        lnK := lnKn;
-        beta := betan;
-        x1 := x1n;
-        x2 := x2n;
-        G := Gn;
-        lnK1 := lnK1n;
-      end for;
-      if max(abs(x1 - x2)) < 1e-6 or beta <= 0 or beta >= 1 then
-        two := false;
+      if not two then
         beta := 0;
         x1 := zn;
         x2 := zn;
@@ -320,7 +389,7 @@ package LiquidLiquid "Two liquid phases: stability of a liquid and split into tw
         else
           hi := beta;
         end if;
-        t := beta - f / df;
+        t := beta - f / min(df, -1e-300);
         t := if t > lo and t < hi then t else (lo + hi) / 2;
         if abs(t - beta) < 1e-15 then
           break;
@@ -334,7 +403,7 @@ package LiquidLiquid "Two liquid phases: stability of a liquid and split into tw
 <p>Use <a href=\"modelica://OMChemSim.Files.ThermodynamicFunctions.LiquidLiquid.split\">split</a>:</p>
 <ol>
 <li><b>Is the liquid stable?</b> A small amount of another liquid is formed in thought, starting from each component nearly pure. If this lowers the Gibbs energy, the liquid splits (tangent plane test of Michelsen, 1982).</li>
-<li><b>Split</b>: the amounts and compositions in which each component has the same activity in both liquids, &gamma;<sub>i,1</sub> x<sub>i,1</sub> = &gamma;<sub>i,2</sub> x<sub>i,2</sub>. Every step lowers the Gibbs energy.</li>
+<li><b>Split</b>: the amounts and compositions in which each component has the same activity in both liquids, &gamma;<sub>i,1</sub> x<sub>i,1</sub> = &gamma;<sub>i,2</sub> x<sub>i,2</sub>. Every step lowers the Gibbs energy. If the result is not stable, other start values are tried, and the solution with the lowest Gibbs energy is taken.</li>
 </ol>
 <p>The order of the two liquids has no meaning. <a href=\"modelica://OMChemSim.Files.ThermodynamicFunctions.LiquidLiquid.splitByDensity\">splitByDensity</a> returns the light liquid first and the heavy liquid second. The <a href=\"modelica://OMChemSim.UnitOperations.Decanter\">Decanter</a> uses it.</p>
 <p><b>Limits</b></p>

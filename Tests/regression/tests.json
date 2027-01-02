@@ -2961,6 +2961,207 @@
    "reason": "Deliberate mistake: no thermodynamic package chosen in the decanter"
   },
   {
+   "name": "LiquidLiquidDiagrams.ButanolWater",
+   "model": "OMChemSim.LiquidLiquidDiagrams.Examples.ButanolWater"
+  },
+  {
+   "name": "LiquidLiquidDiagrams.AcetoneWaterBenzene",
+   "model": "OMChemSim.LiquidLiquidDiagrams.Examples.AcetoneWaterBenzene"
+  },
+  {
+   "name": "LiquidDiagramChecks.CriticalTemperature",
+   "model": "LiquidDiagramChecks.CriticalTemperature",
+   "files": [
+    "Tests/regression/models/LiquidDiagramChecks.mo"
+   ]
+  },
+  {
+   "name": "LiquidDiagramChecks.LowerCriticalTemperature",
+   "model": "LiquidDiagramChecks.LowerCriticalTemperature",
+   "files": [
+    "Tests/regression/models/LiquidDiagramChecks.mo"
+   ]
+  },
+  {
+   "name": "LiquidDiagramChecks.AgainstDecanter",
+   "model": "LiquidDiagramChecks.AgainstDecanter",
+   "files": [
+    "Tests/regression/models/LiquidDiagramChecks.mo"
+   ]
+  },
+  {
+   "name": "LiquidDiagramChecks.HexaneWaterPR",
+   "model": "LiquidDiagramChecks.HexaneWaterPR",
+   "files": [
+    "Tests/regression/models/LiquidDiagramChecks.mo"
+   ]
+  },
+  {
+   "name": "LiquidDiagramChecks.ButanolBenzeneWater",
+   "model": "LiquidDiagramChecks.ButanolBenzeneWater",
+   "files": [
+    "Tests/regression/models/LiquidDiagramChecks.mo"
+   ]
+  },
+  {
+   "name": "LiquidDiagramChecks.StartAtOtherSide",
+   "model": "LiquidDiagramChecks.StartAtOtherSide",
+   "files": [
+    "Tests/regression/models/LiquidDiagramChecks.mo"
+   ]
+  },
+  {
+   "name": "LiquidDiagramChecks.PlaitPointUNIFAC",
+   "model": "LiquidDiagramChecks.PlaitPointUNIFAC",
+   "files": [
+    "Tests/regression/models/LiquidDiagramChecks.mo"
+   ]
+  },
+  {
+   "name": "LiquidDiagramChecks.ThreeLiquids",
+   "model": "LiquidDiagramChecks.ThreeLiquids",
+   "files": [
+    "Tests/regression/models/LiquidDiagramChecks.mo"
+   ]
+  },
+  {
+   "name": "LiquidDiagramChecks.MixCompletely",
+   "model": "LiquidDiagramChecks.MixCompletely",
+   "files": [
+    "Tests/regression/models/LiquidDiagramChecks.mo"
+   ],
+   "expect": "fail",
+   "reason": "Deliberate mistake: a solubility curve of two components that mix completely"
+  },
+  {
+   "name": "LiquidDiagramChecks.NoPairForTriangle",
+   "model": "LiquidDiagramChecks.NoPairForTriangle",
+   "files": [
+    "Tests/regression/models/LiquidDiagramChecks.mo"
+   ],
+   "expect": "fail",
+   "reason": "Deliberate mistake: a triangle diagram of three components that mix completely"
+  },
+  {
+   "name": "LiquidDiagramChecks.NoPackage",
+   "model": "LiquidDiagramChecks.NoPackage",
+   "files": [
+    "Tests/regression/models/LiquidDiagramChecks.mo"
+   ],
+   "expect": "fail",
+   "reason": "Deliberate mistake: no thermodynamic package chosen in the diagram"
+  },
+  {
+   "name": "Examples.Extraction.AcetoneExtraction",
+   "model": "OMChemSim.Examples.Extraction.AcetoneExtraction"
+  },
+  {
+   "name": "ExtractionChecks.AgainstDWSIM",
+   "model": "ExtractionChecks.AgainstDWSIM",
+   "files": [
+    "Tests/regression/models/ExtractionChecks.mo"
+   ]
+  },
+  {
+   "name": "ExtractionChecks.AgainstDecanter",
+   "model": "ExtractionChecks.AgainstDecanter",
+   "files": [
+    "Tests/regression/models/ExtractionChecks.mo"
+   ]
+  },
+  {
+   "name": "ExtractionChecks.ThirtyStages",
+   "model": "ExtractionChecks.ThirtyStages",
+   "files": [
+    "Tests/regression/models/ExtractionChecks.mo"
+   ]
+  },
+  {
+   "name": "ExtractionChecks.WarmSolvent",
+   "model": "ExtractionChecks.WarmSolvent",
+   "files": [
+    "Tests/regression/models/ExtractionChecks.mo"
+   ]
+  },
+  {
+   "name": "ExtractionChecks.Isothermal",
+   "model": "ExtractionChecks.Isothermal",
+   "files": [
+    "Tests/regression/models/ExtractionChecks.mo"
+   ]
+  },
+  {
+   "name": "ExtractionChecks.SolventForPurity",
+   "model": "ExtractionChecks.SolventForPurity",
+   "files": [
+    "Tests/regression/models/ExtractionChecks.mo"
+   ]
+  },
+  {
+   "name": "ExtractionChecks.HeavySolvent",
+   "model": "ExtractionChecks.HeavySolvent",
+   "files": [
+    "Tests/regression/models/ExtractionChecks.mo"
+   ]
+  },
+  {
+   "name": "ExtractionChecks.WashingPR",
+   "model": "ExtractionChecks.WashingPR",
+   "files": [
+    "Tests/regression/models/ExtractionChecks.mo"
+   ]
+  },
+  {
+   "name": "ExtractionChecks.WashingSRK",
+   "model": "ExtractionChecks.WashingSRK",
+   "files": [
+    "Tests/regression/models/ExtractionChecks.mo"
+   ]
+  },
+  {
+   "name": "ExtractionChecks.UNIFAC",
+   "model": "ExtractionChecks.UNIFAC",
+   "files": [
+    "Tests/regression/models/ExtractionChecks.mo"
+   ]
+  },
+  {
+   "name": "ExtractionChecks.TooLittleSolvent",
+   "model": "ExtractionChecks.TooLittleSolvent",
+   "files": [
+    "Tests/regression/models/ExtractionChecks.mo"
+   ],
+   "expect": "fail",
+   "reason": "Deliberate mistake: so little solvent that it dissolves completely"
+  },
+  {
+   "name": "ExtractionChecks.VapourFeed",
+   "model": "ExtractionChecks.VapourFeed",
+   "files": [
+    "Tests/regression/models/ExtractionChecks.mo"
+   ],
+   "expect": "fail",
+   "reason": "Deliberate mistake: a feed of the extraction column is a vapour"
+  },
+  {
+   "name": "ExtractionChecks.FeedsSwapped",
+   "model": "ExtractionChecks.FeedsSwapped",
+   "files": [
+    "Tests/regression/models/ExtractionChecks.mo"
+   ],
+   "expect": "fail",
+   "reason": "Deliberate mistake: the lighter feed enters the extraction column at the top"
+  },
+  {
+   "name": "ExtractionChecks.NoPackage",
+   "model": "ExtractionChecks.NoPackage",
+   "files": [
+    "Tests/regression/models/ExtractionChecks.mo"
+   ],
+   "expect": "fail",
+   "reason": "Deliberate mistake: no thermodynamic package chosen in the extraction column"
+  },
+  {
    "name": "GraysonStreedChecks.Streams",
    "model": "GraysonStreedChecks.Streams",
    "files": [

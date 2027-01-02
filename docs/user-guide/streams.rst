@@ -349,5 +349,7 @@ The meaning of a positive ``Q`` depends on the unit operation:
      - Heat added
    * - :ref:`Shortcut column <columns>`
      - Heat removed in the condenser, heat added in the reboiler
+   * - :ref:`Extraction column <columns>`
+     - Heat added
    * - :ref:`Distillation column <columns>`
      - Heat removed, so the reboiler duty is negative
