@@ -114,12 +114,12 @@ equation
   else
     for i in 1:Nc loop
       Fm_pc[1, i] = xm_pc[1, i] * Fm_p[1];
-      xm_pc[2, i] = if Liquid_feed or P >= Pbubl * (1 - 1e-7) and not retrograde and not TwoPhase_feed and not Vapour_feed then xm_pc[1, i]
+      xm_pc[2, i] = noEvent(if Liquid_feed or P >= Pbubl * (1 - 1e-7) and not retrograde and not TwoPhase_feed and not Vapour_feed then xm_pc[1, i]
         elseif TwoPhase_feed or P > Pdew * (1 + 1e-7) and P < Pbubl * (1 - 1e-7) and not Vapour_feed then x_pc[2, i] * C[i].MW / MW_p[2]
-        else 0;
-      xm_pc[3, i] = if Liquid_feed or P >= Pbubl * (1 - 1e-7) and not retrograde and not TwoPhase_feed and not Vapour_feed then 0
+        else 0);
+      xm_pc[3, i] = noEvent(if Liquid_feed or P >= Pbubl * (1 - 1e-7) and not retrograde and not TwoPhase_feed and not Vapour_feed then 0
         elseif TwoPhase_feed or P > Pdew * (1 + 1e-7) and P < Pbubl * (1 - 1e-7) and not Vapour_feed then x_pc[3, i] * C[i].MW / MW_p[3]
-        else xm_pc[1, i];
+        else xm_pc[1, i]);
     end for;
   end if;
 //Composition given by equations or by the connected unit (z_feed of the dialog is checked in FeedFractions, with the same tolerance)
@@ -140,20 +140,22 @@ equation
 //at or below the dew point (vapour). It is written as if-expressions, not as an if-equation: every
 //variable then has its own explicit equation in each region. With an if-equation, OpenModelica has to
 //iterate on all the phase compositions together with an unknown temperature (2 Nc + 2 unknowns instead of 1).
+//noEvent: when the temperature follows from the enthalpy, a stream that starts to boil or condense during a dynamic
+//calculation has no consistent phase within the 1e-7 band at the boundary, and the event iteration would never end
 //Vapour fraction: Rachford-Rice, solved by bisection in a function (no spurious root at infinite vapour fraction)
 //(A boiling pure compound is split in PhaseProperties)
   if not Boiling then
-    xvap = if Liquid_feed or P >= Pbubl * (1 - 1e-7) and not retrograde and not TwoPhase_feed and not Vapour_feed then 0
+    xvap = noEvent(if Liquid_feed or P >= Pbubl * (1 - 1e-7) and not retrograde and not TwoPhase_feed and not Vapour_feed then 0
       elseif TwoPhase_feed or P > Pdew * (1 + 1e-7) and P < Pbubl * (1 - 1e-7) and not Vapour_feed then (if TwoPhase_feed then xvap_feed else OMChemSim.Files.ThermodynamicFunctions.RachfordRice(Nc, {x_pc[1, i] for i in 1:Nc}, K_c))
-      else 1;
+      else 1);
 //Phase compositions; those of an absent phase are 0
     for i in 1:Nc loop
-      x_pc[2, i] = if Liquid_feed or P >= Pbubl * (1 - 1e-7) and not retrograde and not TwoPhase_feed and not Vapour_feed then x_pc[1, i]
+      x_pc[2, i] = noEvent(if Liquid_feed or P >= Pbubl * (1 - 1e-7) and not retrograde and not TwoPhase_feed and not Vapour_feed then x_pc[1, i]
         elseif TwoPhase_feed or P > Pdew * (1 + 1e-7) and P < Pbubl * (1 - 1e-7) and not Vapour_feed then x_pc[1, i] / (1 + xvap * (K_c[i] - 1))
-        else 0;
-      x_pc[3, i] = if Liquid_feed or P >= Pbubl * (1 - 1e-7) and not retrograde and not TwoPhase_feed and not Vapour_feed then 0
+        else 0);
+      x_pc[3, i] = noEvent(if Liquid_feed or P >= Pbubl * (1 - 1e-7) and not retrograde and not TwoPhase_feed and not Vapour_feed then 0
         elseif TwoPhase_feed or P > Pdew * (1 + 1e-7) and P < Pbubl * (1 - 1e-7) and not Vapour_feed then K_c[i] * x_pc[1, i] / (1 + xvap * (K_c[i] - 1))
-        else x_pc[1, i];
+        else x_pc[1, i]);
     end for;
   end if;
 algorithm

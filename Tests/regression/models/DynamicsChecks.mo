@@ -135,4 +135,44 @@ package DynamicsChecks "Checks of the common base for dynamic units (Holdup, Liq
   model Overflows "Too large a feed: must stop with the message about the overflow"
     extends StepFeed(B(OutletCoef = 0.0035));
   end Overflows;
+  partial model StreamCrossing "One stream whose temperature follows from its enthalpy H, which changes with time"
+    parameter data.Benzene benz;
+    parameter data.Toluene tol;
+    parameter Integer Nc = 2;
+    parameter data.GeneralProperties C[Nc] = {benz, tol};
+    replaceable model Stream = MS constrainedby OMChemSim.Streams.MaterialStream;
+    Stream S1(Nc = Nc, C = C, Tguess = 350);
+    Real H(unit = "kJ/kmol");
+  equation
+    S1.P = 101325;
+    S1.F_p[1] = 50;
+    S1.x_pc[1, :] = {0.5, 0.5};
+    S1.H_p[1] = H;
+  end StreamCrossing;
+
+  model StreamBoils "Liquid to two phases to vapour"
+    extends StreamCrossing;
+  equation
+    H = -28000 + 50 * time;
+  end StreamBoils;
+
+  model StreamBoilsPR "Liquid to two phases to vapour, with Peng-Robinson"
+    extends StreamBoils(redeclare model Stream = MSPR);
+  end StreamBoilsPR;
+
+  model StreamCondenses "Vapour to two phases to liquid"
+    extends StreamCrossing;
+  equation
+    H = 20000 - 48 * time;
+  end StreamCondenses;
+
+  model StreamCondensesPR "Vapour to two phases to liquid, with Peng-Robinson"
+    extends StreamCondenses(redeclare model Stream = MSPR);
+  end StreamCondensesPR;
+
+  model TankBoils "Too much heat: must stop with the message that the contents boil"
+    extends Base(B(Dynamics = Types.Dynamics.Dynamic, InitialState = Types.InitialState.GivenValues, T_start = 330, Q = 2e6));
+  equation
+    F = 50; T = 330; x1 = 0.5;
+  end TankBoils;
 end DynamicsChecks;
