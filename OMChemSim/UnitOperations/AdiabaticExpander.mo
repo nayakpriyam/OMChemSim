@@ -4,7 +4,7 @@ model AdiabaticExpander "Model of an adiabatic expander to extract energy from a
   //=====================================================================================
   //Header Files and Parameters
   extends OMChemSim.Files.Icons.AdiabaticExpander;
-  extends OMChemSim.Files.Models.Flash;
+  extends OMChemSim.Files.Models.Flash(final Boiling = Nc == 1);
   parameter Integer Nc(start = 2) "Number of components";
   parameter OMChemSim.Files.ChemsepDatabase.GeneralProperties C[Nc] "Component instances array";
   parameter Real Eff(unit = "1") "Expander efficiency" annotation(

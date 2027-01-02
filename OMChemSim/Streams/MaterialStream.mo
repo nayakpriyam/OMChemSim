@@ -5,7 +5,7 @@ model MaterialStream "Model representing Material Stream"
   extends OMChemSim.Files.Icons.MaterialStream;
   import OMChemSim.Files.*;
   //Thermodynamic package variables, bubble and dew points, phase flows and phase properties
-  extends OMChemSim.Files.Models.PhaseProperties(P(start = Pg), K_c(start = K_guess), T(start = Tg), Pbubl(start = Pmin), Pdew(start = Pmax), x_pc(start = {xguess, xg, yg}), F_p(start = {Fg, Fliqg, Fvapg}), xliq(start = xliqg), xvap(start = xvapg), Cp_p(start = {Hmixg, Hliqg, Hvapg}), H_p(start = {Hmixg, Hliqg, Hvapg}));
+  extends OMChemSim.Files.Models.PhaseProperties(final Boiling = Nc == 1 and not IsFeed, P(start = Pg), K_c(start = K_guess), T(start = Tg), Pbubl(start = Pmin), Pdew(start = Pmax), x_pc(start = {xguess, xg, yg}), F_p(start = {Fg, Fliqg, Fvapg}), xliq(start = xliqg), xvap(start = xvapg), Cp_p(start = {Hmixg, Hliqg, Hvapg}), H_p(start = {Hmixg, Hliqg, Hvapg}));
   //Feed conditions entered in the dialog
   parameter Boolean IsFeed = false "true: feed stream, with the conditions entered here. false: they come from the connected unit or from equations" annotation(
     Evaluate = true,
@@ -109,15 +109,19 @@ equation
   //When Pbubl is an upper dew point (retrograde), the single phase at or above it is vapour.
 //Component mass fractions. Mixture: this form also gives the composition from specified mass fractions.
 //Liquid and vapour: if-expressions, so that they are explicit (see the phase split below); 0 in an absent phase
-  for i in 1:Nc loop
-    Fm_pc[1, i] = xm_pc[1, i] * Fm_p[1];
-    xm_pc[2, i] = if Liquid_feed or P >= Pbubl * (1 - 1e-7) and not retrograde and not TwoPhase_feed and not Vapour_feed then xm_pc[1, i]
-      elseif TwoPhase_feed or P > Pdew * (1 + 1e-7) and P < Pbubl * (1 - 1e-7) and not Vapour_feed then x_pc[2, i] * C[i].MW / MW_p[2]
-      else 0;
-    xm_pc[3, i] = if Liquid_feed or P >= Pbubl * (1 - 1e-7) and not retrograde and not TwoPhase_feed and not Vapour_feed then 0
-      elseif TwoPhase_feed or P > Pdew * (1 + 1e-7) and P < Pbubl * (1 - 1e-7) and not Vapour_feed then x_pc[3, i] * C[i].MW / MW_p[3]
-      else xm_pc[1, i];
-  end for;
+  if Boiling then
+    xm_pc[:, 1] = x_pc[:, 1];
+  else
+    for i in 1:Nc loop
+      Fm_pc[1, i] = xm_pc[1, i] * Fm_p[1];
+      xm_pc[2, i] = if Liquid_feed or P >= Pbubl * (1 - 1e-7) and not retrograde and not TwoPhase_feed and not Vapour_feed then xm_pc[1, i]
+        elseif TwoPhase_feed or P > Pdew * (1 + 1e-7) and P < Pbubl * (1 - 1e-7) and not Vapour_feed then x_pc[2, i] * C[i].MW / MW_p[2]
+        else 0;
+      xm_pc[3, i] = if Liquid_feed or P >= Pbubl * (1 - 1e-7) and not retrograde and not TwoPhase_feed and not Vapour_feed then 0
+        elseif TwoPhase_feed or P > Pdew * (1 + 1e-7) and P < Pbubl * (1 - 1e-7) and not Vapour_feed then x_pc[3, i] * C[i].MW / MW_p[3]
+        else xm_pc[1, i];
+    end for;
+  end if;
 //Composition given by equations or by the connected unit (z_feed of the dialog is checked in FeedFractions, with the same tolerance)
   assert(abs(sum(x_pc[1, :]) - 1) < 1.5e-4, "Material stream: the mole fractions x_pc[1, :] add up to " + String(sum(x_pc[1, :])) + ", not to 1. Give one mole fraction (not a percentage) for each component of C. If the inlet of this stream is connected, check the feed streams.");
   assert(min(x_pc[1, :]) > -1e-6, "Material stream: x_pc[1, :] contains a negative mole fraction (" + String(min(x_pc[1, :])) + ").");
@@ -137,18 +141,21 @@ equation
 //variable then has its own explicit equation in each region. With an if-equation, OpenModelica has to
 //iterate on all the phase compositions together with an unknown temperature (2 Nc + 2 unknowns instead of 1).
 //Vapour fraction: Rachford-Rice, solved by bisection in a function (no spurious root at infinite vapour fraction)
-  xvap = if Liquid_feed or P >= Pbubl * (1 - 1e-7) and not retrograde and not TwoPhase_feed and not Vapour_feed then 0
-    elseif TwoPhase_feed or P > Pdew * (1 + 1e-7) and P < Pbubl * (1 - 1e-7) and not Vapour_feed then (if TwoPhase_feed then xvap_feed else OMChemSim.Files.ThermodynamicFunctions.RachfordRice(Nc, {x_pc[1, i] for i in 1:Nc}, K_c))
-    else 1;
+//(A boiling pure compound is split in PhaseProperties)
+  if not Boiling then
+    xvap = if Liquid_feed or P >= Pbubl * (1 - 1e-7) and not retrograde and not TwoPhase_feed and not Vapour_feed then 0
+      elseif TwoPhase_feed or P > Pdew * (1 + 1e-7) and P < Pbubl * (1 - 1e-7) and not Vapour_feed then (if TwoPhase_feed then xvap_feed else OMChemSim.Files.ThermodynamicFunctions.RachfordRice(Nc, {x_pc[1, i] for i in 1:Nc}, K_c))
+      else 1;
 //Phase compositions; those of an absent phase are 0
-  for i in 1:Nc loop
-    x_pc[2, i] = if Liquid_feed or P >= Pbubl * (1 - 1e-7) and not retrograde and not TwoPhase_feed and not Vapour_feed then x_pc[1, i]
-      elseif TwoPhase_feed or P > Pdew * (1 + 1e-7) and P < Pbubl * (1 - 1e-7) and not Vapour_feed then x_pc[1, i] / (1 + xvap * (K_c[i] - 1))
-      else 0;
-    x_pc[3, i] = if Liquid_feed or P >= Pbubl * (1 - 1e-7) and not retrograde and not TwoPhase_feed and not Vapour_feed then 0
-      elseif TwoPhase_feed or P > Pdew * (1 + 1e-7) and P < Pbubl * (1 - 1e-7) and not Vapour_feed then K_c[i] * x_pc[1, i] / (1 + xvap * (K_c[i] - 1))
-      else x_pc[1, i];
-  end for;
+    for i in 1:Nc loop
+      x_pc[2, i] = if Liquid_feed or P >= Pbubl * (1 - 1e-7) and not retrograde and not TwoPhase_feed and not Vapour_feed then x_pc[1, i]
+        elseif TwoPhase_feed or P > Pdew * (1 + 1e-7) and P < Pbubl * (1 - 1e-7) and not Vapour_feed then x_pc[1, i] / (1 + xvap * (K_c[i] - 1))
+        else 0;
+      x_pc[3, i] = if Liquid_feed or P >= Pbubl * (1 - 1e-7) and not retrograde and not TwoPhase_feed and not Vapour_feed then 0
+        elseif TwoPhase_feed or P > Pdew * (1 + 1e-7) and P < Pbubl * (1 - 1e-7) and not Vapour_feed then K_c[i] * x_pc[1, i] / (1 + xvap * (K_c[i] - 1))
+        else x_pc[1, i];
+    end for;
+  end if;
 algorithm
   for i in 1:Nc loop
     MW_p[:] := MW_p[:] + C[i].MW * x_pc[:, i];

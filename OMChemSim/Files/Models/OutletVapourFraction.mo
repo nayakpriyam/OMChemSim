@@ -20,9 +20,14 @@ equation
     eq.x_pc[3, i] = if v <= 0 then 0 else eq.K_c[i] * eq.x_pc[2, i];
   end for;
 //Determines the temperature. (Port.xvap = v would not: the vapour fraction is constant outside the two-phase region)
-  0 = OMChemSim.Files.OtherFunctions.FeedVapourFraction(v, false, {eq.x_pc[1, i] for i in 1:Nc}, C[:].Tc, eq.K_c, eq.T, eq.P, eq.Pbubl, eq.Pdew, eq.retrograde);
+  if Nc == 1 then
+//A pure compound that boils partly is the exception: its outlet stream finds the temperature from the vapour fraction
+    0 = if v > 0 and v < 1 then Port.xvap - v else OMChemSim.Files.OtherFunctions.FeedVapourFraction(v, false, {eq.x_pc[1, i] for i in 1:Nc}, C[:].Tc, eq.K_c, eq.T, eq.P, eq.Pbubl, eq.Pdew, eq.retrograde);
+  else
+    0 = OMChemSim.Files.OtherFunctions.FeedVapourFraction(v, false, {eq.x_pc[1, i] for i in 1:Nc}, C[:].Tc, eq.K_c, eq.T, eq.P, eq.Pbubl, eq.Pdew, eq.retrograde);
+  end if;
 //Port.xvap comes from the stream connected to the outlet
-  assert(abs(Port.xvap - v) < 1e-3, "The outlet stream has a vapour fraction of " + String(Port.xvap) + " instead of the specified " + String(v) + ". The State model of the unit must use the same thermodynamic package as the streams (default: Raoult's law). For a pure component only 0 and 1 are possible.");
+  assert(abs(Port.xvap - v) < 1e-3, "The outlet stream has a vapour fraction of " + String(Port.xvap) + " instead of the specified " + String(v) + ". The State model of the unit must use the same thermodynamic package as the streams (default: Raoult's law).");
   annotation(
     Documentation(info = "<html><head></head><body><p>Used by a unit whose outlet is specified by its vapour mole fraction, such as the <a href=\"modelica://OMChemSim.UnitOperations.Heater\">Heater</a> and the <a href=\"modelica://OMChemSim.UnitOperations.Cooler\">Cooler</a> with <code>Spec = VapourFraction</code>. It calculates the bubble and dew points at the outlet with a thermodynamic package and from them the temperature, also for 0 (saturated liquid) and 1 (saturated vapour).</p></body></html>"));
 end OutletVapourFraction;

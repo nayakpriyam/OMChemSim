@@ -8,6 +8,7 @@ Flash
 PFR
 HeatExchanger
 CompoundSeparator
+Decanter
 CentrifugalPump
 AdiabaticCompressor
 AdiabaticExpander

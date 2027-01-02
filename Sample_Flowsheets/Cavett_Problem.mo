@@ -204,7 +204,7 @@ experiment(StartTime = 0, StopTime = 1, Tolerance = 1e-06, Interval = 1),
       Documentation(info = "<html>
 <p><b>Cavett's problem</b> (R. H. Cavett, 1963) is a standard test for flowsheets with recycles. A feed of 15 compounds, from nitrogen to n-decane, is separated in four flash drums at 56.2, 19.6, 4.39 and 1.91 bar. The vapour of each drum is compressed to the next higher pressure and the liquid is let down through a valve to the next lower one, which gives three recycle loops.</p>
 <p><b>Property package:</b> Peng-Robinson<br><b>Feed (S2):</b> 5908.2 mol/s at 322.04 K and 19.63 bar<br><b>Products:</b> vapour S8 and liquid S18<br><b>Compressors:</b> adiabatic, efficiency 0.75</p>
-<p>The recycles are closed by direct connections and all equations are solved together: no recycle block is needed. The drum SEP_001 works above the critical temperature of its feed, in the retrograde region.</p>
+<p>The recycles are closed by direct connections and all equations are solved together: no recycle block is needed. The drum SEP_001 works above the critical temperature of its feed, where the gas has two dew points.</p>
 <p><b>Result, compared with the same flowsheet in DWSIM:</b></p>
 <table border=\"1\" cellspacing=\"0\" cellpadding=\"4\">
 <tr><th></th><th>OMChemSim</th><th>DWSIM</th></tr>

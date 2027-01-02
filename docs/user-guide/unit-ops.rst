@@ -46,6 +46,9 @@ All unit operations are in the package ``OMChemSim.UnitOperations``. Click on a 
    * - :ref:`Compound separator <tanks>`
      - ``CompoundSeparator``
      - Splits a stream as specified
+   * - :ref:`Decanter <tanks>`
+     - ``Decanter``
+     - Separates two liquids
    * - :ref:`Conversion reactor <reactors>`
      - ``ConversionReactor``
      - The conversion is known
@@ -74,7 +77,8 @@ How the units work
 - Every unit is connected to :ref:`material streams <streams>`, never directly to another unit.
 - Every unit needs the number of components ``Nc`` and the components ``C``, like the streams.
 - The flash, the compressor, the expander and the columns calculate phase equilibrium or properties themselves. They are therefore
-  combined with a property package in a model of their own, like the material stream. Their pages show how.
+  combined with a property package in a model of their own, like the material stream. Their pages show how. In the decanter, the
+  package is selected in the dialog.
 - An energy stream shows the heat or power of a unit. The meaning of its sign depends on the unit, see :ref:`streams`.
 
 Building a flowsheet
@@ -149,6 +153,8 @@ OMChemSim in OMEdit first, then the file of the flowsheet, and simulate the mode
      - Dehydration of ethanol, and two distillation columns
    * - ``Cavett_Problem``
      - Four flash drums with three recycle loops
+   * - ``Claude_Cycle``
+     - Liquefaction of methane with two regenerators, an expander and a throttle valve
 
 .. toctree::
    :hidden:

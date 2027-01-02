@@ -1574,6 +1574,13 @@
    "timeout": 1200
   },
   {
+   "name": "Sample_Flowsheets.Claude_Cycle",
+   "model": "Claude_Cycle.Flowsheet",
+   "files": [
+    "Sample_Flowsheets/Claude_Cycle.mo"
+   ]
+  },
+  {
    "name": "Sample_Flowsheets.DiethylEther_from_Ethanol",
    "model": "DiethylEther_from_Ethanol.Flowsheet",
    "files": [
@@ -1710,6 +1717,48 @@
    "model": "LiquidDensityChecks.PumpDissolvedGas",
    "files": [
     "Tests/regression/models/LiquidDensityChecks.mo"
+   ]
+  },
+  {
+   "name": "PureChecks.FlashSteam",
+   "model": "PureChecks.FlashSteam",
+   "files": [
+    "Tests/regression/models/PureChecks.mo"
+   ]
+  },
+  {
+   "name": "PureChecks.OnePhaseFlash",
+   "model": "PureChecks.OnePhaseFlash",
+   "files": [
+    "Tests/regression/models/PureChecks.mo"
+   ]
+  },
+  {
+   "name": "PureChecks.WetExpansion",
+   "model": "PureChecks.WetExpansion",
+   "files": [
+    "Tests/regression/models/PureChecks.mo"
+   ]
+  },
+  {
+   "name": "PureChecks.Refrigeration",
+   "model": "PureChecks.Refrigeration",
+   "files": [
+    "Tests/regression/models/PureChecks.mo"
+   ]
+  },
+  {
+   "name": "PureChecks.PartlyBoiled",
+   "model": "PureChecks.PartlyBoiled",
+   "files": [
+    "Tests/regression/models/PureChecks.mo"
+   ]
+  },
+  {
+   "name": "PureChecks.SteamCondenser",
+   "model": "PureChecks.SteamCondenser",
+   "files": [
+    "Tests/regression/models/PureChecks.mo"
    ]
   },
   {
@@ -2742,6 +2791,174 @@
    "files": [
     "Tests/regression/models/CompoundChecks.mo"
    ]
+  },
+  {
+   "name": "LLEChecks.ButanolNRTL",
+   "model": "LLEChecks.ButanolNRTL",
+   "files": [
+    "Tests/regression/models/LLEChecks.mo"
+   ]
+  },
+  {
+   "name": "LLEChecks.ButanolUNIQUAC",
+   "model": "LLEChecks.ButanolUNIQUAC",
+   "files": [
+    "Tests/regression/models/LLEChecks.mo"
+   ]
+  },
+  {
+   "name": "LLEChecks.ButanolUNIFAC",
+   "model": "LLEChecks.ButanolUNIFAC",
+   "files": [
+    "Tests/regression/models/LLEChecks.mo"
+   ]
+  },
+  {
+   "name": "LLEChecks.HexanePR",
+   "model": "LLEChecks.HexanePR",
+   "files": [
+    "Tests/regression/models/LLEChecks.mo"
+   ]
+  },
+  {
+   "name": "LLEChecks.HexaneSRK",
+   "model": "LLEChecks.HexaneSRK",
+   "files": [
+    "Tests/regression/models/LLEChecks.mo"
+   ]
+  },
+  {
+   "name": "LLEChecks.ThreeComponents",
+   "model": "LLEChecks.ThreeComponents",
+   "files": [
+    "Tests/regression/models/LLEChecks.mo"
+   ]
+  },
+  {
+   "name": "LLEChecks.NearCriticalPoint",
+   "model": "LLEChecks.NearCriticalPoint",
+   "files": [
+    "Tests/regression/models/LLEChecks.mo"
+   ]
+  },
+  {
+   "name": "Examples.Decanter.DecanterFromDialog",
+   "model": "OMChemSim.Examples.Decanter.DecanterFromDialog"
+  },
+  {
+   "name": "Examples.Decanter.ExtractionStage",
+   "model": "OMChemSim.Examples.Decanter.ExtractionStage"
+  },
+  {
+   "name": "DecanterChecks.TemperatureAndHeat",
+   "model": "DecanterChecks.TemperatureAndHeat",
+   "files": [
+    "Tests/regression/models/DecanterChecks.mo"
+   ]
+  },
+  {
+   "name": "DecanterChecks.Adiabatic",
+   "model": "DecanterChecks.Adiabatic",
+   "files": [
+    "Tests/regression/models/DecanterChecks.mo"
+   ]
+  },
+  {
+   "name": "DecanterChecks.HeatFromEnergyStream",
+   "model": "DecanterChecks.HeatFromEnergyStream",
+   "files": [
+    "Tests/regression/models/DecanterChecks.mo"
+   ]
+  },
+  {
+   "name": "DecanterChecks.TemperatureFromComposition",
+   "model": "DecanterChecks.TemperatureFromComposition",
+   "files": [
+    "Tests/regression/models/DecanterChecks.mo"
+   ]
+  },
+  {
+   "name": "DecanterChecks.OneLiquid",
+   "model": "DecanterChecks.OneLiquid",
+   "files": [
+    "Tests/regression/models/DecanterChecks.mo"
+   ]
+  },
+  {
+   "name": "DecanterChecks.PressureDrop",
+   "model": "DecanterChecks.PressureDrop",
+   "files": [
+    "Tests/regression/models/DecanterChecks.mo"
+   ]
+  },
+  {
+   "name": "DecanterChecks.FeedFromOutletFlow",
+   "model": "DecanterChecks.FeedFromOutletFlow",
+   "files": [
+    "Tests/regression/models/DecanterChecks.mo"
+   ]
+  },
+  {
+   "name": "DecanterChecks.HeavySolvent",
+   "model": "DecanterChecks.HeavySolvent",
+   "files": [
+    "Tests/regression/models/DecanterChecks.mo"
+   ]
+  },
+  {
+   "name": "DecanterChecks.UNIFAC",
+   "model": "DecanterChecks.UNIFAC",
+   "files": [
+    "Tests/regression/models/DecanterChecks.mo"
+   ]
+  },
+  {
+   "name": "DecanterChecks.HexanePR",
+   "model": "DecanterChecks.HexanePR",
+   "files": [
+    "Tests/regression/models/DecanterChecks.mo"
+   ]
+  },
+  {
+   "name": "DecanterChecks.HexanePR78",
+   "model": "DecanterChecks.HexanePR78",
+   "files": [
+    "Tests/regression/models/DecanterChecks.mo"
+   ]
+  },
+  {
+   "name": "DecanterChecks.HexaneSRK",
+   "model": "DecanterChecks.HexaneSRK",
+   "files": [
+    "Tests/regression/models/DecanterChecks.mo"
+   ]
+  },
+  {
+   "name": "DecanterChecks.Boils",
+   "model": "DecanterChecks.Boils",
+   "files": [
+    "Tests/regression/models/DecanterChecks.mo"
+   ],
+   "expect": "fail",
+   "reason": "Deliberate mistake: the liquids would boil, and the decanter has no outlet for vapour"
+  },
+  {
+   "name": "DecanterChecks.NoTemperature",
+   "model": "DecanterChecks.NoTemperature",
+   "files": [
+    "Tests/regression/models/DecanterChecks.mo"
+   ],
+   "expect": "fail",
+   "reason": "Deliberate mistake: no outlet temperature, which the decanter must reject"
+  },
+  {
+   "name": "DecanterChecks.NoPackage",
+   "model": "DecanterChecks.NoPackage",
+   "files": [
+    "Tests/regression/models/DecanterChecks.mo"
+   ],
+   "expect": "fail",
+   "reason": "Deliberate mistake: no thermodynamic package chosen in the decanter"
   },
   {
    "name": "GraysonStreedChecks.Streams",
