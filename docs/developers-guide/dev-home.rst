@@ -37,6 +37,8 @@ Structure of the library
      - Calculation of the initial guesses
    * - ``BinaryPhaseEnvelope``
      - Binary phase envelopes
+   * - ``LiquidLiquidDiagrams``
+     - Solubility curves and triangle diagrams
    * - ``Examples``
      - One package of examples for each unit operation
 

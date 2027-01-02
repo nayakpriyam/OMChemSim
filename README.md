@@ -24,6 +24,7 @@ It is developed and maintained by Prof. Kannan M. Moudgalya's research group at 
 - **Thermodynamic packages:** Raoult's Law, Peng-Robinson (1976 and 1978), Soave-Redlich-Kwong, Peng-Robinson/Lee-Kesler, Lee-Kesler-Plocker, NRTL, Wilson, UNIQUAC, UNIFAC, Grayson-Streed
 - **Unit operations:** Mixer, Splitter, Heater, Cooler, Heat Exchanger, Valve, Orifice Plate, Centrifugal Pump, Adiabatic Compressor and Expander, Flash, Compound Separator, Decanter, Shortcut Column, Distillation Column, Absorption Column, Conversion, Equilibrium, CSTR and PFR reactors
 - **Binary phase envelopes** with Peng-Robinson, Soave-Redlich-Kwong, Lee-Kesler-Plocker, NRTL, Wilson, UNIQUAC and UNIFAC
+- **Liquid-liquid diagrams**: mutual solubility of two components, and triangle diagrams with tie lines
 - **Worked examples** for every unit operation, plus sample flowsheets; flash, valve, compressor, cooler and distillation also have examples with non-ideal thermodynamics (PR, SRK, PR 1978, PR/LK, LKP, NRTL, Wilson, UNIQUAC)
 
 ## Requirements
@@ -86,6 +87,8 @@ More publications are listed in the [documentation](https://omchemsim.readthedoc
 ## License
 
 OMChemSim is released under the [BSD 3-Clause License](LICENSE).
+
+The compound data are a modified version of the [ChemSep](https://www.chemsep.org) pure component data, Copyright (c) Harry Kooijman and Ross Taylor, under the [Artistic License 2.0](OMChemSim/Resources/Licenses/Artistic-2.0.txt). [THIRD_PARTY_NOTICES.md](OMChemSim/THIRD_PARTY_NOTICES.md) lists the changes and the sources of the interaction parameters.
 
 ## Acknowledgement
 

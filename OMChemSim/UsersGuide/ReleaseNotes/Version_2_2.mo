@@ -29,6 +29,7 @@ class Version_2_2 "Version 2.2.0 (in development)"
     <li><b><a href=\"modelica://OMChemSim.UnitOperations.Decanter\">Decanter</a></b>: separates two liquids that do not mix completely, with NRTL, UNIQUAC, UNIFAC, Peng-Robinson or Soave-Redlich-Kwong. Examples: <a href=\"modelica://OMChemSim.Examples.Decanter\">Decanter</a>. The calculation can also be used on its own: <a href=\"modelica://OMChemSim.Files.ThermodynamicFunctions.LiquidLiquid\">LiquidLiquid</a>.</li>
     <li><b>Boiling pure components</b>: with <code>Nc = 1</code>, a stream after a valve, heat exchanger or other unit can be partly vapour, for example wet steam or a refrigerant. The flash separates it, the compressor and the expander can have a partly condensed ideal end point, and the heater and the cooler accept a vapour fraction between 0 and 1. Before, these cases stopped with an error.</li>
     <li><b>Sample flowsheet</b> <code>Claude_Cycle</code>: liquefaction of methane with two regenerators, an expander and a throttle valve.</li>
+    <li><b><a href=\"modelica://OMChemSim.LiquidLiquidDiagrams\">Liquid-liquid diagrams</a></b>: mutual solubility of two components against the temperature, and triangle diagrams of three components with tie lines.</li>
     <li><b>Flash, heat duty</b>: the result <code>Q</code> is the heat added (negative: heat removed), and the port <code>En</code> gives it to an energy stream.</li>
     </ul>
     <p><b>Other changes</b></p>
@@ -37,6 +38,7 @@ class Version_2_2 "Version 2.2.0 (in development)"
     <li><b>Check Model</b> in OMEdit works for most units on their own. It stopped with an internal error before. The distillation and absorption columns, the CSTR, the equilibrium reactor and the plug flow reactors still need more values first. A unit without <code>Nc</code> in a flowsheet gives a warning that names it.</li>
     <li><b>Examples</b>: every example has simulation settings (<code>experiment</code> annotation). The examples are steady state, so their results are stored at three points in time instead of about 500.</li>
     <li><b>Help pages</b>: texts are added where they were missing, and broken links to the examples of the conversion reactor, the mixer and the shortcut column are corrected.</li>
+    <li><b>License</b>: the page <a href=\"modelica://OMChemSim.UsersGuide.License\">License</a> names the sources of the compound data and the interaction parameters. The ChemSep data are under the Artistic License 2.0.</li>
     </ul>
     </html>"));
 
