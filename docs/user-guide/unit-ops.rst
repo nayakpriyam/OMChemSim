@@ -70,6 +70,9 @@ All unit operations are in the package ``OMChemSim.UnitOperations``. Click on a 
    * - :ref:`Absorption column <columns>`
      - ``AbsorptionColumn.AbsCol``
      - Absorption, stage by stage
+   * - :ref:`Extraction column <columns>`
+     - ``ExtractionColumn``
+     - Extraction from one liquid to another, stage by stage
 
 How the units work
 ------------------
@@ -77,8 +80,8 @@ How the units work
 - Every unit is connected to :ref:`material streams <streams>`, never directly to another unit.
 - Every unit needs the number of components ``Nc`` and the components ``C``, like the streams.
 - The flash, the compressor, the expander and the columns calculate phase equilibrium or properties themselves. They are therefore
-  combined with a property package in a model of their own, like the material stream. Their pages show how. In the decanter, the
-  package is selected in the dialog.
+  combined with a property package in a model of their own, like the material stream. Their pages show how. In the decanter and
+  the extraction column, the package is selected in the dialog.
 - An energy stream shows the heat or power of a unit. The meaning of its sign depends on the unit, see :ref:`streams`.
 
 Building a flowsheet

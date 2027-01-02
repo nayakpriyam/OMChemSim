@@ -389,7 +389,7 @@ package LiquidLiquid "Two liquid phases: stability of a liquid and split into tw
         else
           hi := beta;
         end if;
-        t := beta - f / df;
+        t := beta - f / min(df, -1e-300);
         t := if t > lo and t < hi then t else (lo + hi) / 2;
         if abs(t - beta) < 1e-15 then
           break;

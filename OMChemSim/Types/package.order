@@ -17,6 +17,7 @@ EquilibriumBasis
 EquilibriumConstantSpec
 SeparationSpec
 DecanterSpec
+ExtractionSpec
 FlowArrangement
 ExchangerCalc
 TubeSideFluid

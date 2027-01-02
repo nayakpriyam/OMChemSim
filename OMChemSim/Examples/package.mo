@@ -62,6 +62,7 @@ package Examples "Examples that demonstrate the usage of the chemical components
 <tr><td><a href=\"modelica://OMChemSim.Examples.PFR\">PFR</a></td><td>Example of a <b>Plug Flow Reactor</b> to calculate the reactor volume from given rate kinetics.</td></tr>
 <tr><td><a href=\"modelica://OMChemSim.Examples.CSTR\">CSTR</a></td><td>Examples of&nbsp;<b>CSTR</b> to calculate the conversion from given rate kinetics.</td></tr>
 <tr><td><a href=\"modelica://OMChemSim.Examples.Distillation\">DistillationColumn</a></td><td>Examples of&nbsp;<b>Distillation Columns</b> separating a binary mixture of Benzene and Toluene.</td></tr>
+<tr><td><a href=\"modelica://OMChemSim.Examples.Extraction\">Extraction</a></td><td>Example of an <b>Extraction Column</b>: acetone from water to benzene.</td></tr>
 <tr><td><a href=\"modelica://OMChemSim.Examples.Absorption\">AbsorptionColumn</a></td><td>Example of an&nbsp;<b>Absorption Column</b>&nbsp;separating a gaseous mixtue of Air and Acetone using Water.</td></tr>
 </tbody></table><p></p></body></html>"));
 end Examples;

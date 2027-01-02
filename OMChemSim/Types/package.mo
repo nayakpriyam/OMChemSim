@@ -101,6 +101,10 @@ package Types "Choices for the options of unit operations (enumerations)"
       HeatDuty "Heat duty: the heat added Q_spec is given (0: adiabatic) and the temperature is calculated",
       Equation "Given by an equation in the model, or through the energy stream") "Which value fixes the temperature of a decanter";
 
+  type ExtractionSpec = enumeration(
+      Adiabatic "Adiabatic: the temperatures of the stages follow from the energy balances",
+      Isothermal "Isothermal: all stages at the given temperature T_spec; the heat Q is calculated") "Which value fixes the temperatures of an extraction column";
+
   type FlowArrangement = enumeration(
       CounterCurrent "Counter-current: the hot and cold fluids flow in opposite directions",
       CoCurrent "Co-current: the hot and cold fluids flow in the same direction") "Flow arrangement of a heat exchanger";

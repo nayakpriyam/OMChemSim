@@ -1,6 +1,6 @@
 within OMChemSim.Files.Models;
 
-package TwoLiquids "Thermodynamic packages for two liquid phases, to choose in the decanter and in the diagrams"
+package TwoLiquids "Thermodynamic packages for two liquid phases, to choose in the decanter, the extraction column and the diagrams"
   extends Modelica.Icons.VariantsPackage;
   import OMChemSim.Files.ThermodynamicFunctions.LiquidLiquid;
 
@@ -36,7 +36,7 @@ package TwoLiquids "Thermodynamic packages for two liquid phases, to choose in t
   model NotChosen "No package chosen yet: stops with a message"
     extends Liquids;
   equation
-    assert(T < 0, "Choose the thermodynamic package in Liquids (two liquids). In a decanter it must be the package of the streams.");
+    assert(T < 0, "Choose the thermodynamic package in Liquids (two liquids). In a decanter or an extraction column it must be the package of the streams.");
     Hsplit = 0;
   end NotChosen;
 
@@ -100,7 +100,7 @@ package TwoLiquids "Thermodynamic packages for two liquid phases, to choose in t
   end SoaveRedlichKwong;
 
   annotation(
-    Documentation(info = "<html><head></head><body><p>Each model calculates the two liquids in equilibrium at T and P with one thermodynamic package, and sorts them by density. Choose the package of the streams in the parameter <b>Liquids</b> of the <a href=\"modelica://OMChemSim.UnitOperations.Decanter\">Decanter</a>. The <a href=\"modelica://OMChemSim.LiquidLiquidDiagrams\">diagrams</a> use the same list.</p>
+    Documentation(info = "<html><head></head><body><p>Each model calculates the two liquids in equilibrium at T and P with one thermodynamic package, and sorts them by density. Choose the package of the streams in the parameter <b>Liquids</b> of the <a href=\"modelica://OMChemSim.UnitOperations.Decanter\">Decanter</a> or the <a href=\"modelica://OMChemSim.UnitOperations.ExtractionColumn\">extraction column</a>. The <a href=\"modelica://OMChemSim.LiquidLiquidDiagrams\">diagrams</a> use the same list.</p>
 <p>The parameters have the same names and default values as in the packages of the streams (<a href=\"modelica://OMChemSim.Files.ThermodynamicPackages\">ThermodynamicPackages</a>). If you give your own values to the streams, give them here too:</p>
 <pre>redeclare model Liquids = OMChemSim.Files.Models.TwoLiquids.NRTL(
   A_cc = {{0, 345.11}, {2142.56, 0}}, alpha_cc = {{0, 0.4}, {0.4, 0}})</pre>

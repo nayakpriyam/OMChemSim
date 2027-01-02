@@ -9,6 +9,7 @@ PFR
 HeatExchanger
 CompoundSeparator
 Decanter
+ExtractionColumn
 CentrifugalPump
 AdiabaticCompressor
 AdiabaticExpander

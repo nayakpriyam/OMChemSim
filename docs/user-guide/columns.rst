@@ -19,8 +19,11 @@ Columns
    * - `Absorption Column`_
      - ``AbsorptionColumn.AbsCol``
      - Absorption, stage by stage
+   * - `Extraction Column`_
+     - ``ExtractionColumn``
+     - Extraction from one liquid to another, stage by stage
 
-All three are in ``OMChemSim.UnitOperations``.
+They are in ``OMChemSim.UnitOperations``.
 
 Shortcut Column
 ---------------
@@ -791,3 +794,219 @@ of in the dialog:
      S2.F_p[1] = 30;
 
 ``PropaneAbsorption_PR`` in the same package is an example at 20 bar with the Peng-Robinson package.
+
+Extraction Column
+-----------------
+
+An **Extraction Column** transfers components from one liquid to another that does not mix with it, for example acetone from water to
+benzene. The heavy liquid enters at the top and flows downwards, and the light liquid enters at the bottom and rises. Both liquids
+leave each stage in equilibrium with each other.
+
+It has four material streams, heavy feed ``In_Top``, light feed ``In_Bot``, light product ``Out_Top`` and heavy product ``Out_Bot``, and
+one energy stream ``En`` with the heat added. The energy stream can be left out.
+
+Always connect the heavier feed to the upper port. A solvent that is lighter than the other feed, such as benzene with water, enters at
+the bottom. A heavier solvent, such as chloroform with water, enters at the top.
+
+Enter in the tab ``Column Specifications``:
+
+- ``Nt``: number of equilibrium stages, counted from the top
+- ``Liquids``: the property package, from the same list as in the :ref:`decanter <tanks>`. It must be the package of the streams, with
+  the same interaction parameters. Without a choice the simulation stops with a message.
+- ``Spec``: ``Adiabatic`` (default), or ``Isothermal`` with the temperature of all stages in ``T_spec``, K
+
+No start values are needed. The results for each stage are:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Variable
+     - Meaning
+   * - ``Fheavy``, ``Flight``
+     - Flows of the two liquids that leave the stage, mol/s
+   * - ``xheavy``, ``xlight``
+     - Their mole fractions, one row for each stage
+   * - ``rhoheavy``, ``rholight``
+     - Their densities, kg/m\ :sup:`3`
+   * - ``T``
+     - Temperature, K
+
+``toLight_c`` is the part of each component that leaves with the light liquid, and ``Q`` the heat added, W.
+
+.. note::
+
+   - **Interaction parameters:** the tables of the library are fitted to vapour-liquid data, and the results with them can be far from
+     measured ones. Use parameters fitted to liquid-liquid data if you have them. A
+     :ref:`triangle diagram <liquid-diagrams>` shows what they give.
+   - **Number of stages:** these are equilibrium stages. A real column needs more.
+   - **Only one liquid:** with too little solvent, all of it can dissolve. Or so much of the other components dissolves that the two
+     liquids mix completely. The simulation then stops with a message that names the stage.
+   - Both feeds must be liquid. Side feeds and stage efficiencies are not available.
+
+Simulating an Extraction Column
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Problem statement:
+
+- **Components:** acetone, water, benzene
+- **Property package:** NRTL. The parameters of benzene and water are fitted to their measured solubilities, the others are those of the
+  library
+- **Feed:** 100 mol/s at 298.15 K and 101325 Pa, mole fractions 0.05 acetone and 0.95 water
+- **Solvent:** 20 mol/s of benzene at the same temperature and pressure
+- **Column:** 5 stages
+
+1. Create a package named ``Extraction``. In it, create a model named ``MS`` that combines the material stream with the property package
+   and gives the parameters:
+
+   .. code-block:: modelica
+
+      model MS
+        extends OMChemSim.Streams.MaterialStream;
+        extends OMChemSim.Files.ThermodynamicPackages.NRTL(
+          A_cc = {{0, 814.1435, -396.4935},
+                  {1324.9767, 0, 3562.82},
+                  {886.5703, 2405.56, 0}},
+          alpha_cc = {{0, 0.5663, 0.2971},
+                      {0.5663, 0, 0.2},
+                      {0.2971, 0.2, 0}});
+      end MS;
+
+2. Create another model named ``AcetoneExtraction`` in this package, and select the components in the text view:
+
+   .. code-block:: modelica
+
+      import data = OMChemSim.Files.ChemsepDatabase;
+      parameter data.Acetone ace;
+      parameter data.Water wat;
+      parameter data.Benzene benz;
+      parameter Integer Nc = 3;
+      parameter data.GeneralProperties C[Nc] = {ace, wat, benz};
+
+3. Open the diagram view. Drag and drop ``MS`` four times, and name the instances ``S1`` (feed), ``S2`` (solvent), ``S3`` (light
+   product) and ``S4`` (heavy product). Drag and drop ``ExtractionColumn`` from ``OMChemSim.UnitOperations`` and name it ``B1``. Connect
+   ``S1`` to the upper left port, ``S2`` to the lower left port, the upper right port to ``S3`` and the lower right port to ``S4``.
+
+4. Double click on ``S1``. In the tab ``General``, enter ``Nc`` for ``Nc`` and ``C`` for ``C``. Do the same for ``S2``, ``S3`` and ``S4``.
+
+   OMEdit can show the field of ``C`` empty although it is given. Check in the text view that ``C = C``
+   is there, and add it there if it is missing.
+
+5. In the tab ``Feed`` of ``S1`` and ``S2``, tick ``IsFeed`` and enter the feed conditions (see :ref:`streams`):
+
+   .. list-table::
+      :header-rows: 1
+      :widths: 30 35 35
+
+      * - Parameter
+        - Feed ``S1``
+        - Solvent ``S2``
+      * - ``P_feed``
+        - 101325
+        - 101325
+      * - ``T_feed``
+        - 298.15
+        - 298.15
+      * - ``F_feed``
+        - 100
+        - 20
+      * - ``z_feed``
+        - {0.05, 0.95, 0}
+        - {0, 0, 1}
+
+6. Double click on ``B1``. Enter ``Nc`` and ``C`` in the tab ``General``, as for the streams. In the tab ``Column Specifications``, enter
+   ``Nt`` = 5 and select ``OMChemSim.Files.Models.TwoLiquids.NRTL`` in ``Liquids``.
+
+7. In the text view, give the same interaction parameters to the column. Apart from the annotations and a package name in front of
+   ``MS``, the model should now contain:
+
+   .. code-block:: modelica
+
+      MS S1(Nc = Nc, C = C, IsFeed = true,
+        P_feed = 101325, T_feed = 298.15,
+        F_feed = 100, z_feed = {0.05, 0.95, 0});
+      MS S2(Nc = Nc, C = C, IsFeed = true,
+        P_feed = 101325, T_feed = 298.15,
+        F_feed = 20, z_feed = {0, 0, 1});
+      MS S3(Nc = Nc, C = C);
+      MS S4(Nc = Nc, C = C);
+      OMChemSim.UnitOperations.ExtractionColumn B1(
+        Nc = Nc, C = C, Nt = 5,
+        redeclare model Liquids =
+          OMChemSim.Files.Models.TwoLiquids.NRTL(
+            A_cc = {{0, 814.1435, -396.4935},
+                    {1324.9767, 0, 3562.82},
+                    {886.5703, 2405.56, 0}},
+            alpha_cc = {{0, 0.5663, 0.2971},
+                        {0.5663, 0, 0.2},
+                        {0.2971, 0.2, 0}}));
+      equation
+        connect(S1.Out, B1.In_Top);
+        connect(S2.Out, B1.In_Bot);
+        connect(B1.Out_Top, S3.In);
+        connect(B1.Out_Bot, S4.In);
+
+8. Click on **Simulate**. The results in the **Plotting** perspective should be:
+
+   .. list-table::
+      :header-rows: 1
+      :widths: 50 25 25
+
+      * - Result
+        - ``S3`` (light)
+        - ``S4`` (heavy)
+      * - Molar flow ``F_p[1]``
+        - 25.08 mol/s
+        - 94.92 mol/s
+      * - Mole fraction of acetone ``x_pc[1, 1]``
+        - 0.1969
+        - 0.0006
+      * - Mole fraction of water ``x_pc[1, 2]``
+        - 0.0073
+        - 0.9989
+      * - Mole fraction of benzene ``x_pc[1, 3]``
+        - 0.7958
+        - 0.0004
+
+   ``B1.toLight_c[1]`` is 0.988: 98.8 % of the acetone leaves with the benzene.
+
+More stages or more solvent take out more acetone. This table shows the part of the acetone that leaves with the benzene:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 25 25 25 25
+
+   * - Stages
+     - 10 mol/s benzene
+     - 20 mol/s benzene
+     - 30 mol/s benzene
+   * - 1
+     - 56.0 %
+     - 70.3 %
+     - 77.2 %
+   * - 3
+     - 82.9 %
+     - 94.8 %
+     - 97.8 %
+   * - 5
+     - 90.8 %
+     - 98.8 %
+     - 99.7 %
+   * - 8
+     - 95.3 %
+     - 99.8 %
+     - over 99.9 %
+
+To find the solvent flow for a given purity, leave the flow of ``S2`` open and give the mole fraction of acetone in ``S4`` instead. Do
+not tick ``IsFeed`` in ``S2``, and enter in the equation section:
+
+.. code-block:: modelica
+
+   S2.P = 101325;
+   S2.T = 298.15;
+   S2.x_pc[1, :] = {0, 0, 1};
+   S4.x_pc[1, 1] = 0.0005;
+
+The result is a flow ``S2.F_p[1]`` of 21.47 mol/s.
+
+The library contains this case as ``OMChemSim.Examples.Extraction.AcetoneExtraction``.
