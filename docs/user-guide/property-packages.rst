@@ -152,8 +152,8 @@ This has some consequences:
 
 - The packages with an ideal vapour are only suitable for low pressure, up to a few bar.
 - They do not include the heat of mixing.
-- No package calculates two liquid phases. For a mixture that separates into two liquids, such as water and an oil, the results are not
-  reliable.
+- The streams and all units except the :ref:`decanter <tanks>` calculate with one liquid. For a mixture that separates into two liquids,
+  such as water and an oil, their results are not reliable. The decanter calculates both liquids.
 - ``GraysonStreed`` is made for hydrocarbons, hydrogen and light gases, from about 200 K to 700 K and up to 207 bar. The package does not
   check these limits.
 

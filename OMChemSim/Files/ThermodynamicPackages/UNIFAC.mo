@@ -67,5 +67,5 @@ equation
   R_g = {0.9011, 0.6744, 1.0, 0.92},
   Q_g = {0.848, 0.54, 1.2, 1.4},
   a_gg = {{0, 0, 986.5, 1318}, {0, 0, 986.5, 1318},
-          {156.4, 156.4, 0, 353.5}, {300, 300, -229.1, 0}});</pre><p>The activity coefficients are calculated by <a href=\"modelica://OMChemSim.Files.ThermodynamicFunctions.gammaUNIFAC\">gammaUNIFAC</a>, the dew point and the flash in <a href=\"modelica://OMChemSim.Files.ThermodynamicFunctions.GammaPhi\">GammaPhi</a>. A split into two liquid phases is not calculated. Enthalpy, entropy and heat capacity are ideal (no residual terms). <b>Poynting</b> works as in <a href=\"modelica://OMChemSim.Files.ThermodynamicPackages.UNIQUAC\">UNIQUAC</a>.</p></body></html>"));
+          {156.4, 156.4, 0, 353.5}, {300, 300, -229.1, 0}});</pre><p>The activity coefficients are calculated by <a href=\"modelica://OMChemSim.Files.ThermodynamicFunctions.gammaUNIFAC\">gammaUNIFAC</a>, the dew point and the flash in <a href=\"modelica://OMChemSim.Files.ThermodynamicFunctions.GammaPhi\">GammaPhi</a>. A split into two liquid phases is not calculated here; the <a href=\"modelica://OMChemSim.UnitOperations.Decanter\">Decanter</a> does it. Enthalpy, entropy and heat capacity are ideal (no residual terms). <b>Poynting</b> works as in <a href=\"modelica://OMChemSim.Files.ThermodynamicPackages.UNIQUAC\">UNIQUAC</a>.</p></body></html>"));
 end UNIFAC;

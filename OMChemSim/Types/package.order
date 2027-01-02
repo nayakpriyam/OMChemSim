@@ -16,6 +16,7 @@ KineticBasis
 EquilibriumBasis
 EquilibriumConstantSpec
 SeparationSpec
+DecanterSpec
 FlowArrangement
 ExchangerCalc
 TubeSideFluid

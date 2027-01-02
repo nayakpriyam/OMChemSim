@@ -95,6 +95,12 @@ package Types "Choices for the options of unit operations (enumerations)"
       InletMolarPercent "Percent of inlet molar flow: SepVal_c is the percentage of the component's inlet molar flow that goes to the specified outlet",
       InletMassPercent "Percent of inlet mass flow: SepVal_c is the percentage of the component's inlet mass flow that goes to the specified outlet") "How the separation of a component is specified in the compound separator";
 
+  type DecanterSpec = enumeration(
+      InletTemperature "Inlet temperature: the liquids leave at the temperature of the inlet",
+      OutletTemperature "Outlet temperature: the liquids leave at the given temperature Tout_spec",
+      HeatDuty "Heat duty: the heat added Q_spec is given (0: adiabatic) and the temperature is calculated",
+      Equation "Given by an equation in the model, or through the energy stream") "Which value fixes the temperature of a decanter";
+
   type FlowArrangement = enumeration(
       CounterCurrent "Counter-current: the hot and cold fluids flow in opposite directions",
       CoCurrent "Co-current: the hot and cold fluids flow in the same direction") "Flow arrangement of a heat exchanger";

@@ -241,6 +241,61 @@ package LiquidLiquid "Two liquid phases: stability of a liquid and split into tw
     end if;
   end split;
 
+  function splitByDensity "Two liquids at T and P, sorted by density: the light and the heavy liquid"
+    extends Modelica.Icons.Function;
+    input Method method;
+    input Integer Nc;
+    input Real a[Nc, Nc], b[Nc, Nc], r[Nc], q[Nc] "Parameters, see Method";
+    input Real z[Nc] "Mole fractions of the whole liquid";
+    input Real T(unit = "K"), P(unit = "Pa");
+    input Real MW[Nc](each unit = "kg/kmol") "Molecular weights";
+    input Real rho_c[Nc](each unit = "mol/m3") "Molar densities of the liquid components at T";
+    input Real groups[:, :] = zeros(0, 0) "Groups for UNIFAC, see gammaUNIFAC";
+    input Real w[Nc] = zeros(Nc) "Acentric factors (PR, PR78, SRK)";
+    output Real beta "Moles of the heavy liquid per mole of z; 0 with one liquid, which is then returned as both liquids";
+    output Real xlight[Nc], xheavy[Nc] "Mole fractions of the light and the heavy liquid";
+  protected
+    Boolean two;
+    Real xt[Nc];
+  algorithm
+    (two, beta, xlight, xheavy) := split(method, Nc, a, b, r, q, z, T, P, groups, w);
+    if two and density(Nc, xlight, MW, rho_c) > density(Nc, xheavy, MW, rho_c) then
+      beta := 1 - beta;
+      xt := xlight;
+      xlight := xheavy;
+      xheavy := xt;
+    end if;
+  end splitByDensity;
+
+  function density "Density of a liquid, from the volumes of its components"
+    extends Modelica.Icons.Function;
+    input Integer Nc;
+    input Real x[Nc] "Mole fractions";
+    input Real MW[Nc](each unit = "kg/kmol") "Molecular weights";
+    input Real rho_c[Nc](each unit = "mol/m3") "Molar densities of the liquid components";
+    output Real rho(unit = "kg/m3");
+  algorithm
+    rho := sum(x .* MW) / sum(x ./ rho_c) / 1000;
+  end density;
+
+  function heatOfSplit "Enthalpy of the two liquids minus that of the same mixture as one liquid, per mole of z (PR, PR78, SRK)"
+    extends Modelica.Icons.Function;
+    input Method method;
+    input Integer Nc;
+    input Real kij[Nc, Nc], Tc[Nc], Pc[Nc], w[Nc];
+    input Real z[Nc] "Mole fractions of the whole liquid";
+    input Real beta "Moles of liquid 2 per mole of z";
+    input Real x1[Nc], x2[Nc] "Mole fractions of the two liquids";
+    input Real T(unit = "K"), P(unit = "Pa");
+    output Real H(unit = "kJ/kmol");
+  protected
+    CubicEOS.Kind eos;
+  algorithm
+//The ideal gas enthalpies of both are the same, so only the departures count
+    eos := kind(method);
+    H := if beta <= 0 then 0 else (1 - beta) * CubicEOS.departure(eos, Nc, Tc, Pc, w, kij, x1, T, P, true) + beta * CubicEOS.departure(eos, Nc, Tc, Pc, w, kij, x2, T, P, true) - CubicEOS.departure(eos, Nc, Tc, Pc, w, kij, z, T, P, true);
+  end heatOfSplit;
+
   function fraction "Moles of liquid 2 per mole of z for given K = x2 / x1 (Rachford-Rice, by Newton steps inside a bracket)"
     extends Modelica.Icons.Function;
     input Integer Nc;
@@ -281,7 +336,7 @@ package LiquidLiquid "Two liquid phases: stability of a liquid and split into tw
 <li><b>Is the liquid stable?</b> A small amount of another liquid is formed in thought, starting from each component nearly pure. If this lowers the Gibbs energy, the liquid splits (tangent plane test of Michelsen, 1982).</li>
 <li><b>Split</b>: the amounts and compositions in which each component has the same activity in both liquids, &gamma;<sub>i,1</sub> x<sub>i,1</sub> = &gamma;<sub>i,2</sub> x<sub>i,2</sub>. Every step lowers the Gibbs energy.</li>
 </ol>
-<p>The order of the two liquids has no meaning: sort them by density, for example.</p>
+<p>The order of the two liquids has no meaning. <a href=\"modelica://OMChemSim.Files.ThermodynamicFunctions.LiquidLiquid.splitByDensity\">splitByDensity</a> returns the light liquid first and the heavy liquid second. The <a href=\"modelica://OMChemSim.UnitOperations.Decanter\">Decanter</a> uses it.</p>
 <p><b>Limits</b></p>
 <ul>
 <li>At most two liquids, and no vapour. With an equation of state, the pressure must be above the bubble point.</li>

@@ -16,8 +16,11 @@ Separators/Tanks
    * - `Compound Separator`_
      - ``CompoundSeparator``
      - Splits a stream as specified for each component
+   * - `Decanter`_
+     - ``Decanter``
+     - Separates two liquids that do not mix completely
 
-Both are in ``OMChemSim.UnitOperations``.
+They are in ``OMChemSim.UnitOperations``.
 
 Flash Column
 ------------
@@ -355,3 +358,157 @@ instead of in the dialog:
      S1.x_pc[1, :] = {0.5, 0.5};
      S1.F_p[1] = 100;
      B1.SepVal_c = {20, 1500};
+
+Decanter
+--------
+
+A **Decanter** separates two liquids that do not mix completely, such as water and an organic solvent. Both leave in equilibrium with
+each other.
+
+It has three material streams, feed ``In``, light liquid ``Out1`` (upper port) and heavy liquid ``Out2`` (lower port), and one energy
+stream ``En`` with the heat added. The energy stream can be left out. The liquids are sorted by their density.
+
+Enter in the tab ``Decanter Specifications``:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 78
+
+   * - Parameter
+     - Meaning
+   * - ``Liquids``
+     - Property package, from the list: NRTL, UNIQUAC, UNIFAC, Peng-Robinson (1976 or 1978) or Soave-Redlich-Kwong. It must be the
+       package of the streams. Without a choice the simulation stops with a message
+   * - ``Pdel``
+     - Pressure drop, Pa (default 0)
+   * - ``Spec``
+     - Which value fixes the temperature, see below
+
+.. list-table::
+   :header-rows: 1
+   :widths: 34 66
+
+   * - ``Spec``
+     - Value to enter
+   * - ``InletTemperature`` (default)
+     - None: both liquids leave at the temperature of the feed
+   * - ``OutletTemperature``
+     - Temperature of both outlets ``Tout_spec``, K
+   * - ``HeatDuty``
+     - Heat added ``Q_spec``, W; 0 for an adiabatic decanter
+   * - ``Equation``
+     - None: ``Tout`` or ``Q`` is given in the equation section, or the heat through the energy stream
+
+Raoult's law and the Wilson equation cannot describe two liquids, so they are not in the list.
+
+.. note::
+
+   - **Interaction parameters:** the tables of the library are fitted to vapour-liquid data. Solubilities calculated with them can be
+     far from the measured ones. Use parameters fitted to liquid-liquid data if you have them.
+   - **One liquid:** if the feed does not split, all of it leaves through ``Out1``, and a warning says so.
+   - **Boiling:** the decanter has no outlet for vapour. If the liquids would boil, the simulation stops with a message.
+   - **Streams before the decanter:** a material stream knows only one liquid. A feed that is really two liquids can therefore show
+     vapour although it does not boil. This matters most behind a mixer or a heater, where the temperature of the stream is
+     calculated: it is then wrong, or cannot be calculated. A higher pressure helps, as in the example ``ExtractionStage``.
+
+Simulating a Decanter
+~~~~~~~~~~~~~~~~~~~~~
+
+Problem statement:
+
+- **Components:** 1-butanol, water
+- **Property package:** NRTL, with parameters fitted to the measured solubilities at 298.2 K
+- **Feed:** 100 mol/s at 298.15 K and 101325 Pa, mole fractions 0.25, 0.75
+- **Decanter:** at the temperature and pressure of the feed
+
+The recommended values of the `IUPAC-NIST Solubility Database <https://srdata.nist.gov/solubility/sol_detail.aspx?sysID=69_221>`_ for
+the mole fraction of 1-butanol at 298.2 K are 0.0191 in the water and 0.488 in the organic liquid. With ``alpha`` = 0.4 they give the
+parameters 345.11 and 2142.56 cal/mol.
+
+1. Create a package named ``Decanter``. In it, create a model named ``MS`` that combines the material stream with the property package
+   and gives the parameters:
+
+   .. code-block:: modelica
+
+      model MS
+        extends OMChemSim.Streams.MaterialStream;
+        extends OMChemSim.Files.ThermodynamicPackages.NRTL(
+          A_cc = {{0, 345.11}, {2142.56, 0}},
+          alpha_cc = {{0, 0.4}, {0.4, 0}});
+      end MS;
+
+2. Create another model named ``DecanterFromDialog`` in this package, and select the components in the text view:
+
+   .. code-block:: modelica
+
+      import data = OMChemSim.Files.ChemsepDatabase;
+      parameter data.Onebutanol but;
+      parameter data.Water wat;
+      parameter Integer Nc = 2;
+      parameter data.GeneralProperties C[Nc] = {but, wat};
+
+3. Open the diagram view. Drag and drop ``MS`` three times, and name the instances ``S1`` (feed), ``S2`` (light liquid) and ``S3``
+   (heavy liquid). Drag and drop ``Decanter`` from ``OMChemSim.UnitOperations`` and name it ``B1``. Connect ``S1`` to the left port,
+   the upper right port to ``S2`` and the lower right port to ``S3``.
+
+4. Double click on ``S1``. In the tab ``General``, enter ``Nc`` for ``Nc`` and ``C`` for ``C``. Do the same for ``S2`` and ``S3``.
+
+   OMEdit can show the field of ``C`` empty although it is given. Check in the text view that ``C = C``
+   is there, and add it there if it is missing.
+
+5. Open the tab ``Feed`` of ``S1``, tick ``IsFeed`` and enter the feed conditions (see :ref:`streams`): ``P_feed`` = 101325,
+   ``T_feed`` = 298.15, ``F_feed`` = 100 and ``z_feed`` = {0.25, 0.75}.
+
+6. Double click on ``B1``. Enter ``Nc`` and ``C`` in the tab ``General``, as for the streams. In the tab
+   ``Decanter Specifications``, select ``OMChemSim.Files.Models.TwoLiquids.NRTL`` in ``Liquids``.
+
+7. In the text view, give the same interaction parameters to the decanter. Without them it would use the table of the library. Apart
+   from the annotations and a package name in front of ``MS``, the model should now contain:
+
+   .. code-block:: modelica
+
+      MS S1(Nc = Nc, C = C, IsFeed = true,
+        P_feed = 101325, T_feed = 298.15,
+        F_feed = 100, z_feed = {0.25, 0.75});
+      MS S2(Nc = Nc, C = C);
+      MS S3(Nc = Nc, C = C);
+      OMChemSim.UnitOperations.Decanter B1(Nc = Nc, C = C,
+        redeclare model Liquids =
+          OMChemSim.Files.Models.TwoLiquids.NRTL(
+            A_cc = {{0, 345.11}, {2142.56, 0}},
+            alpha_cc = {{0, 0.4}, {0.4, 0}}));
+      equation
+        connect(S1.Out, B1.In);
+        connect(B1.Out1, S2.In);
+        connect(B1.Out2, S3.In);
+
+8. Click on **Simulate**. The results in the **Plotting** perspective should be:
+
+   .. list-table::
+      :header-rows: 1
+      :widths: 50 25 25
+
+      * - Result
+        - ``S2`` (light)
+        - ``S3`` (heavy)
+      * - Molar flow ``F_p[1]``, mol/s
+        - 49.24
+        - 50.76
+      * - Mole fraction of 1-butanol ``x_pc[1, 1]``
+        - 0.4880
+        - 0.0191
+      * - Mole fraction of water ``x_pc[1, 2]``
+        - 0.5120
+        - 0.9809
+      * - Density ``B1.rho_s``, kg/m\ :sup:`3`
+        - 839
+        - 979
+
+   ``B1.two`` is 1 (true), because there are two liquids.
+
+To let the liquids leave at 330 K, select ``OutletTemperature`` in ``Spec`` and enter 330 in ``Tout_spec``. The heat ``B1.Q`` is then
+348914 W.
+
+The library contains this case as ``OMChemSim.Examples.Decanter.DecanterFromDialog``. The example
+``OMChemSim.Examples.Decanter.ExtractionStage`` uses a mixer and a decanter as one stage of an extraction: benzene takes up 70 % of the
+acetone in a stream of water.
